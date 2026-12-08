@@ -31,7 +31,7 @@ export const site = {
 
   /** Hero copy. */
   hero: {
-    label: "VIDEO EDITING STUDIO",
+    label: "Video editing studio",
     /** Headline lines. Wrap words in **double stars** for Bold. */
     lines: ["We edit videos", "**people actually finish**", "watching."],
     headline: "We edit videos people actually finish watching.",

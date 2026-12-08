@@ -6,7 +6,7 @@ import BlackHole from "../brand/BlackHole";
 import Sparkle from "../brand/Sparkle";
 import { bookingUrl, site } from "@/content/site";
 
-/** Hero from the brand board: wide uppercase statement left, the event horizon right, three pillars along the floor. */
+/** Hero from the brand board: statement left, the event horizon right, three pillars along the floor. */
 export default function Hero() {
   return (
     <section className="relative isolate overflow-hidden min-h-[100svh] flex flex-col">
@@ -18,7 +18,7 @@ export default function Hero() {
       </div>
 
       <div className="wrap relative w-full flex-1 flex flex-col justify-end pt-[min(86vw,380px)] md:pt-56 lg:pt-36 pb-10 md:pb-14">
-        <TimecodeLabel index={0} rec>{site.hero.label}</TimecodeLabel>
+        <TimecodeLabel index={0}>{site.hero.label}</TimecodeLabel>
         <RevealLines as="h1" immediate className="t-hero mt-6 max-w-[14ch]" lines={site.hero.lines} />
         <p className="t-body mt-7 max-w-[46ch]"><Rich text={site.hero.sub} /></p>
         <div className="mt-9 flex flex-wrap gap-3">
