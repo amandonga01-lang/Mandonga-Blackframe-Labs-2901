@@ -32,7 +32,7 @@ export default function Hero() {
               <Sparkle className="mt-[3px] text-signal-text" />
               <div>
                 <p className="t-mono text-text">{p.title}</p>
-                <p className="mt-1.5 text-[14px] text-text-3">{p.text}</p>
+                <p className="mt-1.5 text-[length:var(--fs--1)] text-text-3">{p.text}</p>
               </div>
             </li>
           ))}

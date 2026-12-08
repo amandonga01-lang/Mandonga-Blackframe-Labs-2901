@@ -23,16 +23,16 @@ export default function PricingPage() {
             <Reveal key={p.name} delay={i * 0.08}>
               <div className={`relative flex h-full flex-col rounded-xl border p-8 md:p-10 ${"border-muted"}`}>
                                 <h2 className="t-h3">{p.name}</h2>
-                <p className="t-body mt-2 text-[16px]">{p.for}</p>
-                <p className="mt-10 font-display font-light text-[clamp(30px,2.6vw,42px)] leading-none tracking-[-0.025em]">
-                  {p.price ? <>from {p.price}<span className="text-[15px] text-text-3"> {p.per}</span></> : "Custom quote"}
+                <p className="t-body mt-2 text-[length:var(--fs-0)]">{p.for}</p>
+                <p className="mt-10 font-display font-light text-[length:clamp(var(--fs-2),2.8vw,var(--fs-4))] leading-none tracking-[-0.025em]">
+                  {p.price ? <>from {p.price}<span className="text-[length:var(--fs-0)] text-text-3"> {p.per}</span></> : "Custom quote"}
                 </p>
                 <ul className="mt-10 flex flex-col">
-                  {p.includes.map((x) => <li key={x} className="border-t border-muted/70 py-3 text-[16px]">{x}</li>)}
+                  {p.includes.map((x) => <li key={x} className="border-t border-muted/70 py-3 text-[length:var(--fs-0)]">{x}</li>)}
                 </ul>
                 <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-muted/70 pt-6">
-                  <div><dt className="t-mono text-text-3">Turnaround</dt><dd className="mt-1 text-[15px] text-text-2">{p.turnaround}</dd></div>
-                  <div><dt className="t-mono text-text-3">Revisions</dt><dd className="mt-1 text-[15px] text-text-2">{p.revisions}</dd></div>
+                  <div><dt className="t-mono text-text-3">Turnaround</dt><dd className="mt-1 text-[length:var(--fs-0)] text-text-2">{p.turnaround}</dd></div>
+                  <div><dt className="t-mono text-text-3">Revisions</dt><dd className="mt-1 text-[length:var(--fs-0)] text-text-2">{p.revisions}</dd></div>
                 </dl>
                 <div className="mt-auto pt-10">
                   <Button href={bookingUrl()} event="book_call_click" variant="outline" className="w-full justify-center">Book a call</Button>

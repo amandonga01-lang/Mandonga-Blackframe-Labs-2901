@@ -109,7 +109,7 @@ export default function QualifyForm({ configured }: { configured: boolean }) {
 
           <div className="sm:col-span-2 flex flex-col gap-2">
             <label htmlFor="details" className="t-mono text-text-3">Project details</label>
-            <textarea id="details" name="details" rows={5} defaultValue={v.details} placeholder="What you're making, how often, and any deadline." className="rounded-md border border-muted bg-transparent px-5 py-4 text-[17px] outline-none transition-colors focus:border-text" />
+            <textarea id="details" name="details" rows={5} defaultValue={v.details} placeholder="What you're making, how often, and any deadline." className="rounded-md border border-muted bg-transparent px-5 py-4 text-[length:var(--fs-0)] outline-none transition-colors focus:border-text" />
           </div>
           <Field name="source" label="How did you hear about us?" className="sm:col-span-2" defaultValue={v.source} />
 
@@ -124,7 +124,7 @@ export default function QualifyForm({ configured }: { configured: boolean }) {
             </p>
           )}
           <div className="sm:col-span-2">
-            <button type="submit" disabled={pending} className="inline-flex h-14 items-center gap-3 rounded-full bg-signal-fill px-8 text-[17px] font-medium text-white transition-colors duration-500 hover:bg-white hover:text-ink disabled:opacity-60">
+            <button type="submit" disabled={pending} className="inline-flex h-14 items-center gap-3 rounded-full bg-signal-fill px-8 text-[length:var(--fs-0)] font-medium text-white transition-colors duration-500 hover:bg-white hover:text-ink disabled:opacity-60">
               {pending ? "Sending…" : configured ? "Send enquiry" : "Send brief by email"} <span aria-hidden="true">→</span>
             </button>
           </div>
@@ -138,7 +138,7 @@ function Field({ name, label, className = "", ...rest }: { name: string; label: 
   return (
     <div className={`flex flex-col gap-2 ${className}`}>
       <label htmlFor={name} className="t-mono text-text-3">{label}{rest.required && <span className="text-signal-text"> *</span>}</label>
-      <input id={name} name={name} {...rest} className="h-14 rounded-md border border-muted bg-transparent px-5 text-[17px] outline-none transition-colors focus:border-text" />
+      <input id={name} name={name} {...rest} className="h-14 rounded-md border border-muted bg-transparent px-5 text-[length:var(--fs-0)] outline-none transition-colors focus:border-text" />
     </div>
   );
 }

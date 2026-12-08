@@ -120,13 +120,13 @@ function Inner({ items, index, onIndex, onClose }: { items: PortfolioItem[]; ind
               <li key={s} className="t-mono rounded-full border border-muted px-3 py-1.5 text-text-2">{SERVICE_LABEL[s]}</li>
             ))}
           </ul>
-          {item.description && <p className="text-text-2 text-[16px]">{item.description}</p>}
+          {item.description && <p className="text-text-2 text-[length:var(--fs-0)]">{item.description}</p>}
           {item.results && item.results.length > 0 && (
             <dl className="grid grid-cols-2 gap-4 border-t border-muted pt-5">
               {item.results.map((r) => (
                 <div key={r.label}>
                   <dt className="t-mono text-text-3">{r.label}</dt>
-                  <dd className="font-display text-[32px] font-light leading-none mt-1">{r.value}</dd>
+                  <dd className="font-display text-[length:var(--fs-3)] font-light leading-none mt-1">{r.value}</dd>
                 </div>
               ))}
             </dl>

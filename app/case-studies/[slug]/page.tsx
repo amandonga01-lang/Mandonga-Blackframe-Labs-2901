@@ -56,7 +56,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
         <dl className="grid-12 gap-y-12">
           <Reveal className="col-span-12 md:col-span-4">
             <dt className="t-mono text-text-3">Client</dt>
-            <dd className="mt-2 text-[20px]">{c.client}</dd>
+            <dd className="mt-2 text-[length:var(--fs-1)]">{c.client}</dd>
             <dt className="t-mono text-text-3 mt-8">Overview</dt>
             <dd className="t-body mt-2">{c.overview}</dd>
           </Reveal>
@@ -89,7 +89,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
           <SectionHead index={next()} label="Results" lines={["What happened."]} size="t-h2" />
           <div className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-10">
             {c.results.map((r) => (
-              <div key={r.label}><p className="font-display font-light text-[clamp(40px,4vw,64px)] leading-none tracking-[-0.03em]">{r.value}</p><p className="t-mono text-text-3 mt-3">{r.label}</p></div>
+              <div key={r.label}><p className="font-display font-light text-[length:clamp(var(--fs-4),4.4vw,var(--fs-6))] leading-none tracking-[-0.03em]">{r.value}</p><p className="t-mono text-text-3 mt-3">{r.label}</p></div>
             ))}
           </div>
         </section>
@@ -98,7 +98,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
       {c.quote && (
         <section className="bg-paper text-ink">
           <figure className="wrap section">
-            <blockquote className="font-display font-light text-[clamp(22px,2vw,32px)] leading-[1.25] tracking-[-0.02em] max-w-[24ch]">“{c.quote.text}”</blockquote>
+            <blockquote className="font-display font-light text-[length:clamp(var(--fs-1),2.2vw,var(--fs-3))] leading-[1.25] tracking-[-0.02em] max-w-[24ch]">“{c.quote.text}”</blockquote>
             <figcaption className="t-mono text-ink/60 mt-8">{c.quote.name}, {c.quote.role}</figcaption>
           </figure>
         </section>

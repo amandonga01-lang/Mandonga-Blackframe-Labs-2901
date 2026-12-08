@@ -24,7 +24,7 @@ export default function ProcessPage() {
                 </div>
                 <div className="col-span-12 md:col-start-8 md:col-span-5 flex flex-col gap-6">
                   <p className="t-body">{p.body}</p>
-                  <dl className="grid grid-cols-2 gap-[var(--gutter)] text-[16px]">
+                  <dl className="grid grid-cols-2 gap-[var(--gutter)] text-[length:var(--fs-0)]">
                     <div><dt className="t-mono text-text-3">You</dt><dd className="mt-2 text-text-2">{p.you}</dd></div>
                     <div><dt className="t-mono text-text-3">We</dt><dd className="mt-2">{p.we}</dd></div>
                   </dl>

@@ -51,12 +51,12 @@ export default function VideoCard({ item, onOpen, sizes = "(max-width: 768px) 50
       </span>
       <span className="mt-4 flex items-start justify-between gap-4">
         <span>
-          <span className="block text-[17px] leading-snug"><span className="sr-only">Play </span>{item.title}</span>
+          <span className="block text-[length:var(--fs-0)] leading-snug"><span className="sr-only">Play </span>{item.title}</span>
           <span className="t-mono mt-1.5 block text-text-3">{[item.client, metaLine(item)].filter(Boolean).join(" · ")}</span>
         </span>
         {showResult && result && (
           <span className="text-right shrink-0">
-            <span className="block font-display text-[22px] leading-none">{result.value}</span>
+            <span className="block font-display text-[length:var(--fs-1)] leading-none">{result.value}</span>
             <span className="t-mono text-text-3">{result.label}</span>
           </span>
         )}

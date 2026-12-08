@@ -39,7 +39,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           <SectionHead index={next()} label="What you get" lines={["What you get."]} size="t-h2" className="col-span-12 md:col-span-4" />
           <ol className="col-span-12 md:col-start-6 md:col-span-7 border-t border-muted/70">
             {s.whatYouGet.map((w, i) => (
-              <li key={w} className="flex gap-6 border-b border-muted/70 py-5 text-[clamp(16px,1.15vw,19px)]">
+              <li key={w} className="flex gap-6 border-b border-muted/70 py-5 text-[length:clamp(var(--fs-0),1.3vw,var(--fs-1))]">
                 <span className="t-mono text-text-3 pt-1.5">{String(i + 1).padStart(2, "0")}</span>
                 {w}
               </li>
@@ -77,8 +77,8 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
             {process.map((p, i) => (
               <li key={p.title} className="border-t border-muted pt-5">
                 <p className="t-mono text-text-3">{String(i + 1).padStart(2, "0")} / {p.time}</p>
-                <h3 className="mt-3 text-[20px]">{p.title}</h3>
-                <p className="t-body mt-2 text-[16px]">{p.body}</p>
+                <h3 className="mt-3 text-[length:var(--fs-1)]">{p.title}</h3>
+                <p className="t-body mt-2 text-[length:var(--fs-0)]">{p.body}</p>
               </li>
             ))}
           </ol>
@@ -93,12 +93,12 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
               {s.deliverables.map((d) => <li key={d} className="border-t border-muted/70 pt-3">{d}</li>)}
             </ul>
             <p className="t-mono text-text-3 mt-10">Turnaround</p>
-            <p className="mt-3 text-[20px]">{s.turnaround}</p>
+            <p className="mt-3 text-[length:var(--fs-1)]">{s.turnaround}</p>
           </Reveal>
           <Reveal delay={0.1} className="rounded-xl border border-muted bg-surface p-8 flex flex-col">
             <p className="t-mono text-text-3">Price</p>
-            <p className="mt-6 font-display font-light text-[clamp(28px,2.4vw,38px)] leading-none tracking-[-0.025em]">{s.priceFrom || "Custom quote"}</p>
-            <p className="t-body mt-4 text-[16px]">{s.priceFrom ? "Final price depends on volume and length." : "Quoted after a 15-minute call and a look at the footage, before any work starts."}</p>
+            <p className="mt-6 font-display font-light text-[length:clamp(var(--fs-2),2.6vw,var(--fs-4))] leading-none tracking-[-0.025em]">{s.priceFrom || "Custom quote"}</p>
+            <p className="t-body mt-4 text-[length:var(--fs-0)]">{s.priceFrom ? "Final price depends on volume and length." : "Quoted after a 15-minute call and a look at the footage, before any work starts."}</p>
             <Link href="/pricing" className="t-mono text-text-2 hover:text-text mt-auto pt-8">How pricing works →</Link>
           </Reveal>
         </div>

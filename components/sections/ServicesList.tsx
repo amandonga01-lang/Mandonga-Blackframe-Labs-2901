@@ -59,7 +59,7 @@ export default function ServicesList({ index, head = true }: { index: number; he
             >
               <Link href={`/services/${s.slug}`} className="group grid grid-cols-12 items-center gap-x-[var(--gutter)] gap-y-2 py-6 md:py-8">
                 <span className="t-mono col-span-2 md:col-span-1 text-text-3">{s.number}</span>
-                <span className={`col-span-10 md:col-span-5 font-display font-light text-[clamp(24px,2.4vw,38px)] leading-[1.1] tracking-[-0.02em] transition-[color,transform] duration-700 ease-studio ${on ? "translate-x-2 text-text" : "text-text-2"}`}>
+                <span className={`col-span-10 md:col-span-5 font-display font-light text-[length:clamp(var(--fs-2),2.6vw,var(--fs-4))] leading-[1.1] tracking-[-0.02em] transition-[color,transform] duration-700 ease-studio ${on ? "translate-x-2 text-text" : "text-text-2"}`}>
                   {s.title}
                 </span>
                 {/* Tags and summary share one cell, so hovering never re-flows the list. */}
@@ -70,7 +70,7 @@ export default function ServicesList({ index, head = true }: { index: number; he
                     ))}
                   </span>
                   {fine && (
-                    <span className={`[grid-area:1/1] self-center text-[15px] leading-snug text-text-2 md:text-right transition-opacity duration-500 ${on ? "opacity-100" : "opacity-0"}`}>
+                    <span className={`[grid-area:1/1] self-center text-[length:var(--fs-0)] leading-snug text-text-2 md:text-right transition-opacity duration-500 ${on ? "opacity-100" : "opacity-0"}`}>
                       {s.promise}
                     </span>
                   )}

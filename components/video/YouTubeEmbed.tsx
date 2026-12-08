@@ -32,7 +32,7 @@ export default function YouTubeEmbed({ ep, priority = false }: { ep: Episode; pr
       </div>
       <figcaption className="mt-4">
         <span className="t-mono text-text-3">{ep.show}</span>
-        <span className="mt-1 block text-[17px]">{ep.title}</span>
+        <span className="mt-1 block text-[length:var(--fs-0)]">{ep.title}</span>
       </figcaption>
     </figure>
   );

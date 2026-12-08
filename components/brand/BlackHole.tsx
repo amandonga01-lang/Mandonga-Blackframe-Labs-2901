@@ -25,7 +25,7 @@ uniform vec2 uMouse;
 
 #define STEPS __STEPS__
 #define DISK_IN 2.6
-#define DISK_OUT 15.0
+#define DISK_OUT 12.0
 
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float hash3(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
@@ -44,32 +44,39 @@ mat2 rot(float a){ float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
 // Temperature ramp in brand colours: deep violet -> #7B5CFF -> lavender -> white-hot.
 vec3 ramp(float x){
   vec3 c = mix(vec3(0.07, 0.02, 0.26), vec3(0.482, 0.361, 1.0), smoothstep(0.0, 0.35, x));
-  c = mix(c, vec3(0.80, 0.75, 1.0), smoothstep(0.35, 0.8, x));
-  return mix(c, vec3(1.0), smoothstep(0.8, 1.4, x));
+  c = mix(c, vec3(0.72, 0.62, 1.0), smoothstep(0.35, 0.75, x));
+  return mix(c, vec3(1.0, 0.98, 1.0), smoothstep(0.75, 1.15, x));
 }
 
-// Light emitted where the ray crosses the disk at point p, travelling along dir (camera-bound reversed).
-vec4 disk(vec3 p, vec3 dir){
+// The disk is a VOLUME, not a sheet: a flared slab of glowing gas whose thickness grows with radius
+// (H = 0.035 + 0.022 r). Returns emitted light (rgb) and density (a) at point p for a ray moving along dir.
+vec4 gas(vec3 p, vec3 dir){
   float r = length(p.xz);
-  // Keplerian shear: inner gas laps the outer gas.
+  float H = 0.035 + 0.022 * r;
+  float vert = exp(-(p.y * p.y) / (H * H));
+  float profile = pow(DISK_IN / r, 1.3) * smoothstep(DISK_IN * 0.92, DISK_IN + 0.6, r) * smoothstep(DISK_OUT, DISK_OUT - 5.0, r);
+  if (vert * profile < 0.004) return vec4(0.0);
+  // Keplerian shear: inner gas laps the outer gas. Noise is sampled in the co-rotating frame,
+  // stretched along the orbit, and varies with height so the slab looks billowy rather than flat.
   float omega = 2.2 / pow(r, 1.5);
   vec2 q = rot(uTime * omega) * p.xz;
-  float clumps = fbm(q * 0.55 + 3.0);
-  float lanes = 0.6 + 0.4 * sin(r * 4.0 + fbm(q * 1.1) * 6.0);
-  float fine = fbm(q * 3.2);
-  float profile = pow(DISK_IN / r, 1.35) * smoothstep(DISK_IN, DISK_IN + 0.5, r) * smoothstep(DISK_OUT, DISK_OUT - 6.0, r);
-  float dens = profile * (0.35 + 1.1 * clumps) * lanes * (0.75 + 0.5 * fine);
+  float billow = fbm(q * 0.7 + p.y * 2.0 + 3.0);
+  // Fine concentric bands (Gargantua's signature), warped by turbulence.
+  float bands = 0.5 + 0.5 * sin(r * 6.0 + fbm(q * 0.5) * 2.0);
+  float fine = fbm(q * 2.6 + p.y * 4.0);
+  float dens = profile * vert * (0.25 + 1.2 * billow) * (0.55 + 0.8 * bands) * (0.55 + 0.9 * fine);
 
   // Doppler beaming: gas orbits counter-clockwise at ~ sqrt(1 / 2(r-1)).
   vec3 u = normalize(vec3(-p.z, 0.0, p.x));
   float v = min(sqrt(0.5 / (r - 1.0)), 0.5);
   float gamma = 1.0 / sqrt(1.0 - v * v);
   float g = 1.0 / (gamma * (1.0 - v * dot(u, -dir)));
-  float beam = clamp(g * g, 0.6, 2.8);
+  float beam = clamp(g * g, 0.55, 2.8);
 
-  float I = dens * beam;
-  vec3 c = ramp(I * 0.5 + (g - 1.0) * 0.4) * I * 3.4;
-  return vec4(c, clamp(dens * 1.1, 0.0, 0.95));
+  // Hotter (whiter) toward the inner edge and on the approaching side; cooler violet in the outer flare.
+  float temp = pow(DISK_IN / r, 1.25) * (0.85 + 0.5 * g) + bands * 0.15;
+  vec3 c = ramp(temp) * dens * beam * 6.5;
+  return vec4(c, dens);
 }
 
 vec3 sky(vec3 d){
@@ -102,23 +109,23 @@ void main(){
   bool captured = false;
   for (int i = 0; i < STEPS; i++) {
     float r = length(pos);
+    float rxz = length(pos.xz);
     float dt = clamp(0.06 * r, 0.025, 2.0);
+    // Small steps inside the gas slab so the volume integrates smoothly.
+    bool inSlab = abs(pos.y) < 0.2 + 0.075 * rxz && rxz > DISK_IN * 0.85 && rxz < DISK_OUT + 1.0;
+    if (inSlab) dt = min(dt, 0.05 + 0.008 * rxz);
     vel += -1.5 * h2 * pos / pow(r, 5.0) * dt;
-    vec3 np = pos + vel * dt;
-    if (pos.y * np.y < 0.0) {
-      vec3 hp = mix(pos, np, pos.y / (pos.y - np.y));
-      float dr = length(hp.xz);
-      if (dr > DISK_IN && dr < DISK_OUT) {
-        vec4 c = disk(hp, normalize(vel));
-        acc.rgb += (1.0 - acc.a) * c.rgb;
-        acc.a += (1.0 - acc.a) * c.a;
-      }
+    pos += vel * dt;
+    if (inSlab) {
+      vec4 gs = gas(pos, normalize(vel));
+      float absorb = 1.0 - exp(-gs.a * dt * 3.5);         // optical depth: thick gas hides what's behind
+      acc.rgb += (1.0 - acc.a) * gs.rgb * dt;
+      acc.a += (1.0 - acc.a) * absorb;
     }
-    pos = np;
     r = length(pos);
     minR = min(minR, r);
     if (r < 1.0) { captured = true; break; }
-    if (acc.a > 0.98) break;
+    if (acc.a > 0.985) break;
     if (r > dist * 1.6 && dot(pos, vel) > 0.0) break;
   }
 
@@ -126,18 +133,13 @@ void main(){
   if (!captured) {
     col += (1.0 - acc.a) * sky(normalize(vel));
     // Photon ring: rays that skim the photon sphere (r = 1.5) pile up light.
-    float ring = exp(-pow(max(minR - 1.5, 0.0) * 9.0, 1.15));
+    float ring = exp(-pow(max(minR - 1.5, 0.0) * 6.0, 1.15));
     col += (1.0 - acc.a) * vec3(0.85, 0.80, 1.0) * ring * 2.6;
   }
   // Soft bloom around the shadow.
   col += vec3(0.30, 0.20, 0.85) * 0.16 * exp(-max(minR - 1.0, 0.0) * 0.45) * (captured ? 0.0 : 1.0);
 
   col = 1.0 - exp(-col * 1.55);                           // filmic tone map
-
-  // The frame line from the logo, cutting through.
-  vec2 s = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
-  s = rot(-0.13) * s;
-  col += vec3(exp(-pow(s.y * 620.0, 2.0)) * smoothstep(1.1, 0.12, abs(s.x)) * 0.85);
 
   // Fade the canvas edges into the page.
   vec2 e = gl_FragCoord.xy / uRes;
@@ -186,7 +188,7 @@ export default function BlackHole({ className = "" }: { className?: string }) {
       };
       const material = new THREE.ShaderMaterial({
         vertexShader: VERT,
-        fragmentShader: FRAG.replace("__STEPS__", fine ? "150" : "100"),
+        fragmentShader: FRAG.replace("__STEPS__", fine ? "300" : "200"),
         uniforms,
         depthTest: false,
         depthWrite: false,

@@ -15,7 +15,7 @@ export default function ClientMarquee() {
                 {c.logo ? (
                   <Image src={c.logo} alt="" width={140} height={36} className="h-8 w-auto [filter:brightness(0)_invert(1)]" />
                 ) : (
-                  <span className="font-display text-[22px] tracking-[-0.02em] whitespace-nowrap">{c.name}</span>
+                  <span className="font-display text-[length:var(--fs-1)] tracking-[-0.02em] whitespace-nowrap">{c.name}</span>
                 )}
               </span>
             ))}

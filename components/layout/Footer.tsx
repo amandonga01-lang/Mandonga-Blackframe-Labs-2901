@@ -19,7 +19,7 @@ export default function Footer() {
       <div className="wrap grid-12 gap-y-12 pt-14 pb-16 md:pt-16 md:pb-20">
         <div className="col-span-12 md:col-span-4 flex flex-col gap-5">
           <Logo />
-          <p className="t-body text-[16px] max-w-[34ch]">
+          <p className="t-body text-[length:var(--fs-0)] max-w-[34ch]">
             {site.blurb}
           </p>
           <p className="t-mono text-text-3">
@@ -65,7 +65,7 @@ export default function Footer() {
 
 function FooterCol({ title, className, children }: { title: string; className: string; children: React.ReactNode }) {
   return (
-    <div className={`${className} flex flex-col gap-3 text-[15px] [&_a]:w-fit [&_a]:text-text-2 [&_a:hover]:text-text [&_a]:transition-colors`}>
+    <div className={`${className} flex flex-col gap-3 text-[length:var(--fs-0)] [&_a]:w-fit [&_a]:text-text-2 [&_a:hover]:text-text [&_a]:transition-colors`}>
       <h2 className="t-mono text-text-3 mb-1">{title}</h2>
       {children}
     </div>

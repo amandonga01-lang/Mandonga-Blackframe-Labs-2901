@@ -20,7 +20,7 @@ export default function MorePage() {
         <RevealLines as="h1" immediate className="t-h1 mt-6" lines={["More services."]} />
         <ol className="mt-16 border-t border-muted/70 md:columns-2 md:gap-[var(--gutter)]">
           {moreServices.map((m, i) => (
-            <li key={m} className="flex gap-6 border-b border-muted/70 py-5 text-[clamp(16px,1.15vw,19px)] break-inside-avoid">
+            <li key={m} className="flex gap-6 border-b border-muted/70 py-5 text-[length:clamp(var(--fs-0),1.3vw,var(--fs-1))] break-inside-avoid">
               <span className="t-mono text-text-3 pt-1.5">{String(i + 1).padStart(2, "0")}</span>
               {m}
             </li>
