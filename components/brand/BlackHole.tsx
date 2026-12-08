@@ -56,10 +56,10 @@ vec4 gas(vec3 p, vec3 dir){
   float vert = exp(-(p.y * p.y) / (H * H));
   float profile = pow(DISK_IN / r, 1.3) * smoothstep(DISK_IN * 0.92, DISK_IN + 0.6, r) * smoothstep(DISK_OUT, DISK_OUT - 5.0, r);
   if (vert * profile < 0.004) return vec4(0.0);
-  // Keplerian shear: inner gas laps the outer gas. Noise is sampled in the co-rotating frame,
-  // stretched along the orbit, and varies with height so the slab looks billowy rather than flat.
-  float omega = 2.2 / pow(r, 1.5);
-  vec2 q = rot(uTime * omega) * p.xz;
+  // Orbit: the whole disk turns, with a fixed swirl that winds the inner gas tighter. The swirl
+  // does not grow over time; true Keplerian shear (angle = t / r^1.5) winds the noise into ever
+  // finer spirals until it shimmers and breaks up after a minute or so.
+  vec2 q = rot(uTime * 0.09 + 3.2 / pow(r, 1.5)) * p.xz;
   float billow = fbm(q * 0.7 + p.y * 2.0 + 3.0);
   // Fine concentric bands (Gargantua's signature), warped by turbulence.
   float bands = 0.5 + 0.5 * sin(r * 6.0 + fbm(q * 0.5) * 2.0);
@@ -104,6 +104,9 @@ void main(){
   vec3 hv = cross(pos, vel);
   float h2 = dot(hv, hv);
 
+  // Per-pixel start offset: turns step banding (wavy moire) into invisible fine grain.
+  pos += vel * 0.6 * hash(gl_FragCoord.xy);
+
   vec4 acc = vec4(0.0);
   float minR = 1e3;
   bool captured = false;
@@ -111,14 +114,17 @@ void main(){
     float r = length(pos);
     float rxz = length(pos.xz);
     float dt = clamp(0.06 * r, 0.025, 2.0);
-    // Small steps inside the gas slab so the volume integrates smoothly.
-    bool inSlab = abs(pos.y) < 0.2 + 0.075 * rxz && rxz > DISK_IN * 0.85 && rxz < DISK_OUT + 1.0;
-    if (inSlab) dt = min(dt, 0.05 + 0.008 * rxz);
+    // Inside the gas slab, size the step by how fast the ray crosses the slab's thickness: steep rays
+    // take fine steps, grazing rays take long ones along the (slowly varying) orbit. Fixed small steps
+    // ran out of budget on grazing rays and left dark, broken patches in the far side of the disk.
+    float H = 0.035 + 0.022 * rxz;
+    bool inSlab = abs(pos.y) < 3.2 * H && rxz > DISK_IN * 0.85 && rxz < DISK_OUT + 1.0;
+    if (inSlab) dt = min(dt, clamp(0.3 * H / max(abs(vel.y), 0.02), 0.012, 0.22));
     vel += -1.5 * h2 * pos / pow(r, 5.0) * dt;
     pos += vel * dt;
     if (inSlab) {
       vec4 gs = gas(pos, normalize(vel));
-      float absorb = 1.0 - exp(-gs.a * dt * 3.5);         // optical depth: thick gas hides what's behind
+      float absorb = 1.0 - exp(-gs.a * dt * 9.0);         // optical depth: thick gas hides what's behind
       acc.rgb += (1.0 - acc.a) * gs.rgb * dt;
       acc.a += (1.0 - acc.a) * absorb;
     }
@@ -226,7 +232,7 @@ export default function BlackHole({ className = "" }: { className?: string }) {
       };
       const start = () => { if (!running && !still && !document.hidden && visible) { running = true; raf = requestAnimationFrame(loop); } };
       const stop = () => { running = false; cancelAnimationFrame(raf); };
-      const ro = new ResizeObserver(() => { size(); if (!running) draw(performance.now()); });
+      const ro = new ResizeObserver(() => { size(); draw(performance.now()); }); // redraw now: resizing clears the canvas
       ro.observe(c);
       const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) start(); else stop(); });
       io.observe(wrap.current);
