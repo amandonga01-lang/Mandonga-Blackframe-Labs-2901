@@ -23,7 +23,7 @@ export const services: Service[] = [
     title: "Podcast Editing",
     promise: "The full episode, and the clips that grow it.",
     tags: ["Multicam", "Audio", "Clips", "Thumbnails"],
-    sample: "neel-patel-podcast",
+    sample: "jarek-tadla-podcast",
     summary: "Full-episode multicam edits with clean audio, cold opens, and the moments that travel cut for Shorts, Reels and TikTok.",
     whatYouGet: [
       "Multicam full-episode edit for YouTube",

@@ -21,7 +21,7 @@ export default function Accordion({ items }: { items: { q: string; a: string }[]
                 className="flex w-full items-baseline justify-between gap-6 py-6 text-left text-[clamp(16px,1.2vw,19px)]"
               >
                 {it.q}
-                <span aria-hidden="true" className={`t-mono text-text-3 transition-transform duration-700 ease-studio ${isOpen ? "rotate-45 text-signal" : ""}`}>+</span>
+                <span aria-hidden="true" className={`t-mono text-text-3 transition-transform duration-700 ease-studio ${isOpen ? "rotate-45 text-signal-text" : ""}`}>+</span>
               </button>
             </h3>
             <AnimatePresence initial={false}>

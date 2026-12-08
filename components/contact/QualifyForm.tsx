@@ -53,17 +53,17 @@ export default function QualifyForm({ configured }: { configured: boolean }) {
     <AnimatePresence mode="wait">
       {handoff ? (
         <motion.div key="handoff" role="status" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease: EASE }} className="py-12">
-          <motion.span className="block h-px bg-signal origin-left" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1.4, ease: EASE }} />
+          <motion.span className="block h-px bg-signal-fill origin-left" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1.4, ease: EASE }} />
           <p className="t-h2 mt-10">Your brief is ready to send.</p>
           <p className="t-body mt-4">Your email app should have opened with everything filled in. Press send and we&apos;ll reply within 24 hours. Prefer WhatsApp? Same brief, one tap:</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href={whatsappLink(handoff)} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center rounded-full bg-signal px-6 font-medium text-ink hover:bg-white">Send on WhatsApp</a>
+            <a href={whatsappLink(handoff)} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center rounded-full bg-signal-fill px-6 font-medium text-white hover:bg-white hover:text-ink">Send on WhatsApp</a>
             <a href={`mailto:${site.email}?body=${encodeURIComponent(handoff)}`} className="inline-flex h-12 items-center rounded-full border border-muted px-6 hover:border-text">Open email again</a>
           </div>
         </motion.div>
       ) : state.status === "ok" ? (
         <motion.div key="ok" role="status" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease: EASE }} className="py-16">
-          <motion.span className="block h-px bg-signal origin-left" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1.4, ease: EASE }} />
+          <motion.span className="block h-px bg-signal-fill origin-left" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1.4, ease: EASE }} />
           <p className="t-h2 mt-10">Got it.</p>
           <p className="t-body mt-4">We'll reply within 24 hours, from a real person who edits.</p>
         </motion.div>
@@ -80,7 +80,7 @@ export default function QualifyForm({ configured }: { configured: boolean }) {
               {SERVICES.map((s) => (
                 <label key={s} className="cursor-pointer">
                   <input type="checkbox" name="services" value={s} className="peer sr-only" defaultChecked={v.services?.includes(s)} />
-                  <span className="t-mono inline-block rounded-full border border-muted px-4 py-2.5 text-text-2 transition-colors duration-500 peer-checked:border-signal peer-checked:bg-signal peer-checked:text-ink peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-signal hover:border-text">
+                  <span className="t-mono inline-block rounded-full border border-muted px-4 py-2.5 text-text-2 transition-colors duration-500 peer-checked:border-signal peer-checked:bg-signal-fill peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-signal hover:border-text">
                     {s}
                   </span>
                 </label>
@@ -99,7 +99,7 @@ export default function QualifyForm({ configured }: { configured: boolean }) {
                   role="radio"
                   aria-checked={budget === b}
                   onClick={() => setBudget(budget === b ? "" : b)}
-                  className={`t-mono rounded-full border px-4 py-2.5 transition-colors duration-500 ${budget === b ? "border-signal bg-signal text-ink" : "border-muted text-text-2 hover:border-text"}`}
+                  className={`t-mono rounded-full border px-4 py-2.5 transition-colors duration-500 ${budget === b ? "border-signal bg-signal-fill text-white" : "border-muted text-text-2 hover:border-text"}`}
                 >
                   {b}
                 </button>
@@ -119,12 +119,12 @@ export default function QualifyForm({ configured }: { configured: boolean }) {
           </div>
 
           {state.status === "error" && (
-            <p role="alert" className="sm:col-span-2 text-signal">
+            <p role="alert" className="sm:col-span-2 text-signal-text">
               {state.message} <a href={`mailto:${site.email}`} className="underline">{site.email}</a>
             </p>
           )}
           <div className="sm:col-span-2">
-            <button type="submit" disabled={pending} className="inline-flex h-14 items-center gap-3 rounded-full bg-signal px-8 text-[17px] font-medium text-ink transition-colors duration-500 hover:bg-white disabled:opacity-60">
+            <button type="submit" disabled={pending} className="inline-flex h-14 items-center gap-3 rounded-full bg-signal-fill px-8 text-[17px] font-medium text-white transition-colors duration-500 hover:bg-white hover:text-ink disabled:opacity-60">
               {pending ? "Sending…" : configured ? "Send enquiry" : "Send brief by email"} <span aria-hidden="true">→</span>
             </button>
           </div>
@@ -137,7 +137,7 @@ export default function QualifyForm({ configured }: { configured: boolean }) {
 function Field({ name, label, className = "", ...rest }: { name: string; label: string; className?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <div className={`flex flex-col gap-2 ${className}`}>
-      <label htmlFor={name} className="t-mono text-text-3">{label}{rest.required && <span className="text-signal"> *</span>}</label>
+      <label htmlFor={name} className="t-mono text-text-3">{label}{rest.required && <span className="text-signal-text"> *</span>}</label>
       <input id={name} name={name} {...rest} className="h-14 rounded-md border border-muted bg-transparent px-5 text-[17px] outline-none transition-colors focus:border-text" />
     </div>
   );

@@ -43,7 +43,7 @@ export default function BeforeAfterSlider({ before, after, poster, labels = ["Ra
       </div>
       <span className="t-mono absolute left-4 top-4 rounded-full bg-ink/70 px-3 py-1.5">{labels[0]}</span>
       <span className="t-mono absolute right-4 top-4 rounded-full bg-ink/70 px-3 py-1.5">{labels[1]}</span>
-      <div className="absolute inset-y-0 w-px bg-signal" style={{ left: `${pos}%` }}>
+      <div className="absolute inset-y-0 w-px bg-signal-fill" style={{ left: `${pos}%` }}>
         <button
           type="button"
           role="slider"
@@ -55,7 +55,7 @@ export default function BeforeAfterSlider({ before, after, poster, labels = ["Ra
             if (e.key === "ArrowLeft") setPos((p) => Math.max(0, p - 5));
             if (e.key === "ArrowRight") setPos((p) => Math.min(100, p + 5));
           }}
-          className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 h-11 w-11 rounded-full bg-signal text-ink t-mono"
+          className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 h-11 w-11 rounded-full bg-signal-fill text-white t-mono"
         >
           ⇆
         </button>

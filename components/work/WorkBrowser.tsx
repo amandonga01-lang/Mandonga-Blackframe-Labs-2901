@@ -56,7 +56,7 @@ export default function WorkBrowser({ only }: { only?: FilterId }) {
                   aria-pressed={active}
                   onClick={() => setParam("filter", f.id)}
                   className={`t-mono shrink-0 rounded-full border px-4 py-2.5 backdrop-blur-md transition-colors duration-500 ${
-                    active ? "border-signal bg-signal text-ink" : "border-muted bg-ink/70 text-text-2 hover:border-text hover:text-text"
+                    active ? "border-signal bg-signal-fill text-white" : "border-muted bg-ink/70 text-text-2 hover:border-text hover:text-text"
                   }`}
                 >
                   {f.label} <span>{count}</span>

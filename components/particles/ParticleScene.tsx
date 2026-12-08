@@ -38,7 +38,7 @@ function Cloud({ count }: { count: number }) {
     const size = new Float32Array(count);
     const color = new Float32Array(count * 3);
     const speed = new Float32Array(count);
-    const red = new THREE.Color("#FE2E4B");
+    const red = new THREE.Color("#7B5CFF");
     for (let i = 0; i < count; i++) {
       size[i] = 1.1 + Math.pow(Math.random(), 3) * 2.6;
       const c = Math.random() < 0.07 ? red : new THREE.Color().setScalar(0.72 + Math.random() * 0.28);

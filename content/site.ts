@@ -19,6 +19,16 @@ export const site = {
   /** Nav badge with the red REC dot. Leave empty to hide it. Keep it true. */
   availability: "", // e.g. "Available for 2 new clients this month"
 
+  /** Brand line (from the brand board, adapted to what we do). */
+  tagline: "We edit beyond the frame.",
+
+  /** Three pillars under the hero (the brand board's Innovate / Build / Elevate, in our words). */
+  pillars: [
+    { title: "Story first", text: "We cut for the moment people remember." },
+    { title: "Built to hold", text: "Hooks, pacing and captions tuned for retention." },
+    { title: "Finished by people", text: "Senior editors on every frame you see." },
+  ],
+
   /** Hero copy. */
   hero: {
     label: "VIDEO EDITING STUDIO",

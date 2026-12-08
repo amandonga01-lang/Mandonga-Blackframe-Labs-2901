@@ -1,13 +1,14 @@
 import Link from "next/link";
-import Image from "next/image";
+import Mark from "../brand/Mark";
 
-/** The studio's existing ring mark, rendered monochrome white to fit the black + signal-red palette. */
+/** Horizontal lockup from the brand board: mark + BLACKFRAME, with LABS tracked out beneath. */
 export default function Logo({ className = "" }: { className?: string }) {
   return (
-    <Link href="/" aria-label="BlackFrameLabs, home" className={`inline-flex shrink-0 items-center gap-2 sm:gap-2.5 ${className}`}>
-      <Image src="/Gold_BLACKFRAME_labs_logo.png" alt="" width={28} height={28} priority className="h-7 w-7 [filter:brightness(0)_invert(1)]" />
-      <span className="font-display text-[17px] sm:text-[19px] tracking-[-0.02em] font-normal whitespace-nowrap">
-        BlackFrame<span className="text-text-3">Labs</span>
+    <Link href="/" aria-label="BlackFrame Labs, home" className={`group inline-flex shrink-0 items-center gap-2.5 ${className}`}>
+      <Mark className="h-[15px] w-auto sm:h-[17px] transition-transform duration-700 ease-studio group-hover:rotate-[-8deg]" />
+      <span className="flex flex-col items-center leading-none">
+        <span className="font-display [font-stretch:125%] font-[900] text-[15px] sm:text-[17px] tracking-[-0.01em]">BLACKFRAME</span>
+        <span className="mt-[3px] text-[7px] sm:text-[8px] font-medium tracking-[0.7em] pl-[0.7em] text-text-2">LABS</span>
       </span>
     </Link>
   );

@@ -4,12 +4,19 @@ import { NAV } from "./nav-links";
 import { services } from "@/content/services";
 import { site, whatsappLink } from "@/content/site";
 import LocalTime from "./LocalTime";
+import Mark from "../brand/Mark";
+import Sparkle from "../brand/Sparkle";
 import { publishedCaseStudies } from "@/content/case-studies";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-muted/60 mt-0">
-      <div className="wrap grid-12 gap-y-12 py-20">
+    <footer className="relative overflow-hidden border-t border-line mt-0">
+      {/* Brand line: the tagline set wide, with the mark. */}
+      <div className="wrap flex flex-wrap items-center justify-between gap-6 pt-16 md:pt-20">
+        <p className="t-h2 max-w-[18ch]"><strong>{site.tagline}</strong></p>
+        <Mark className="h-10 md:h-14 w-auto text-text" />
+      </div>
+      <div className="wrap grid-12 gap-y-12 pt-14 pb-16 md:pt-16 md:pb-20">
         <div className="col-span-12 md:col-span-4 flex flex-col gap-5">
           <Logo />
           <p className="t-body text-[16px] max-w-[34ch]">
@@ -40,13 +47,17 @@ export default function Footer() {
           ))}
         </FooterCol>
       </div>
-      <div className="wrap flex flex-wrap items-center justify-between gap-4 border-t border-muted/60 py-6 t-mono text-text-3">
+      {/* Oversized outline wordmark, cropped by the page edge. */}
+      <div aria-hidden="true" className="select-none overflow-hidden">
+        <p className="t-outline font-display [font-stretch:125%] font-[900] uppercase leading-[0.78] tracking-[-0.03em] text-center text-[12vw] translate-y-[10%] whitespace-nowrap">Blackframe</p>
+      </div>
+      <div className="wrap flex flex-wrap items-center justify-between gap-4 border-t border-line py-6 t-mono text-text-3">
         <span>© {new Date().getFullYear()} {site.legalName}</span>
         <span className="flex gap-6">
           <Link href="/privacy" className="hover:text-text">Privacy</Link>
           <Link href="/terms" className="hover:text-text">Terms</Link>
         </span>
-        <span className="flex items-center gap-2"><span aria-hidden="true" className="h-2 w-2 rounded-[2px] bg-muted" />End of reel</span>
+        <span className="flex items-center gap-2"><Sparkle className="text-signal-text" />Imagine. Edit. Transcend.</span>
       </div>
     </footer>
   );

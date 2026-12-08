@@ -6,7 +6,7 @@ export default function LegalPage({ title, sections }: { title: string; sections
     <>
       <PageHead label="Legal" lines={[title]} />
       <section className="wrap pb-[var(--section-y)]">
-        <p className="t-mono mb-12 inline-block rounded-full border border-signal px-4 py-2 text-signal">Placeholder text — have this reviewed before launch</p>
+        <p className="t-mono mb-12 inline-block rounded-full border border-signal px-4 py-2 text-signal-text">Placeholder text — have this reviewed before launch</p>
         <div className="max-w-[62ch] flex flex-col gap-10">
           {sections.map((s) => (
             <div key={s.h}>

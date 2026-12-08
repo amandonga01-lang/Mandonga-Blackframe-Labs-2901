@@ -33,7 +33,7 @@ export default function CaseStudiesPage() {
                     <Link href={`/case-studies/${c.slug}`} className="group block">
                       <span className="relative block aspect-video overflow-hidden rounded-lg bg-surface">
                         {hero && <Image src={hero.poster} alt="" fill sizes="50vw" className="object-cover transition-transform duration-[1.2s] ease-studio group-hover:scale-[1.03]" />}
-                        {!c.published && <span className="t-mono absolute left-4 top-4 rounded-full bg-signal px-3 py-1 text-ink">Draft (hidden in production)</span>}
+                        {!c.published && <span className="t-mono absolute left-4 top-4 rounded-full bg-signal-fill px-3 py-1 text-white">Draft (hidden in production)</span>}
                       </span>
                       <span className="t-mono mt-4 block text-text-3">{c.client}</span>
                       <span className="t-h3 mt-2 block">{c.title}</span>

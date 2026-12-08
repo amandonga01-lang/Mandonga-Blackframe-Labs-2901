@@ -7,6 +7,7 @@ import Faq from "@/components/sections/Faq";
 import FinalCta from "@/components/sections/FinalCta";
 import WorkBrowser from "@/components/work/WorkBrowser";
 import Reveal from "@/components/type/Reveal";
+import FeaturedPodcast from "@/components/services/FeaturedPodcast";
 import { serviceBySlug, services } from "@/content/services";
 import { forService } from "@/content/portfolio";
 import { process } from "@/content/process";
@@ -59,6 +60,8 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           </div>
         )}
       </section>
+
+      {s.slug === "podcast-editing" && <FeaturedPodcast index={next()} />}
 
       {work.length > 0 && (
         <section id="work" className="wrap section pt-0 scroll-mt-28">

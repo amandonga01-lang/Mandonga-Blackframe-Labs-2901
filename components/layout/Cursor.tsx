@@ -41,9 +41,9 @@ export default function Cursor() {
     <div ref={ref} aria-hidden="true" className="fixed left-0 top-0 z-[80] pointer-events-none" style={{ opacity: mode === "hidden" ? 0 : 1 }}>
       <div
         className="flex items-center justify-center rounded-full -translate-x-1/2 -translate-y-1/2 transition-[width,height,background-color] duration-500 ease-studio"
-        style={{ width: size, height: size, background: mode === "play" ? "rgb(254 46 75 / 0.92)" : "#fff", mixBlendMode: mode === "play" ? "normal" : "difference" }}
+        style={{ width: size, height: size, background: mode === "play" ? "rgb(106 75 255 / 0.94)" : "#fff", mixBlendMode: mode === "play" ? "normal" : "difference" }}
       >
-        {mode === "play" && <span className="t-mono text-ink">Play</span>}
+        {mode === "play" && <span className="t-mono text-white">Play</span>}
       </div>
     </div>
   );

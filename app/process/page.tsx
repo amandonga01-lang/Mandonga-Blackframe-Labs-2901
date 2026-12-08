@@ -20,7 +20,7 @@ export default function ProcessPage() {
                 <p className="t-mono text-text-3 col-span-12 md:col-span-1">{String(i + 1).padStart(2, "0")}</p>
                 <div className="col-span-12 md:col-span-5">
                   <h2 className="t-h2">{p.title}</h2>
-                  <p className="t-mono text-signal mt-4">{p.time}</p>
+                  <p className="t-mono text-signal-text mt-4">{p.time}</p>
                 </div>
                 <div className="col-span-12 md:col-start-8 md:col-span-5 flex flex-col gap-6">
                   <p className="t-body">{p.body}</p>

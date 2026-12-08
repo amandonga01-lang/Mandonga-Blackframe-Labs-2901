@@ -62,7 +62,7 @@ export default function ShowreelPlayer({ id = "showreel" }: { id?: string }) {
         <button type="button" onClick={start} data-cursor="play" className="group absolute inset-0">
           <Image src={showreel.poster} alt="" fill sizes="100vw" className="object-cover" />
           <VideoPlayer src={showreel.previewSrc} mode="preview" active={inView} className="absolute inset-0 h-full w-full" />
-          <span className="absolute left-5 bottom-5 md:left-8 md:bottom-8 flex items-center gap-3 rounded-full bg-ink/70 backdrop-blur px-4 py-2.5 t-mono text-text transition-colors duration-500 group-hover:bg-signal group-hover:text-ink">
+          <span className="absolute left-5 bottom-5 md:left-8 md:bottom-8 flex items-center gap-3 rounded-full bg-ink/70 backdrop-blur px-4 py-2.5 t-mono text-text transition-colors duration-500 group-hover:bg-signal-fill group-hover:text-white">
             ▶ Play showreel{dur ? ` · ${dur}` : ""}
           </span>
         </button>

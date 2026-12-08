@@ -12,7 +12,7 @@ export default function NotFound() {
         <h1 className="t-hero mt-6">This frame was <strong>cut.</strong></h1>
         <p className="t-body mt-8">The page you're looking for isn't in the edit anymore.</p>
         <div className="mt-10 flex flex-wrap gap-6 t-mono">
-          <Link href="/" className="text-text hover:text-signal">Home →</Link>
+          <Link href="/" className="text-text hover:text-signal-text">Home →</Link>
           <Link href="/work" className="text-text-2 hover:text-text">The work →</Link>
           <Link href="/contact" className="text-text-2 hover:text-text">Contact →</Link>
         </div>
