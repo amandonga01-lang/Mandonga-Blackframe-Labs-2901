@@ -6,8 +6,8 @@ export const site = {
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.blackframelabs.com",
   description:
     "Video editing studio for founders, SaaS teams, creators, podcasters and brands running Meta ads. Podcasts, talking heads, SaaS films and UGC ads, finished by experienced editors.",
-  email: "hello@blackframelab.com",
-  jobsEmail: "join@blackframelab.com",
+  email: "hello@blackframelabs.com",
+  jobsEmail: "hello@blackframelabs.com", // change to a dedicated jobs inbox if you create one
   whatsapp: { number: "919428614172", display: "+91 94286 14172" },
   location: "India",
   timezone: "Asia/Kolkata",
