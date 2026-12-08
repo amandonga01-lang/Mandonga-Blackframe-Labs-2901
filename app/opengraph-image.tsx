@@ -5,7 +5,7 @@ export const alt = `${site.name}: video editing studio`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-/** Default OG image: brand black, violet horizon glow, the headline set uppercase. */
+/** Default OG image: brand black, violet horizon glow, the headline. */
 export default function OG() {
   return new ImageResponse(
     (
@@ -14,7 +14,7 @@ export default function OG() {
           <div style={{ width: 14, height: 14, borderRadius: 99, background: "#7B5CFF" }} />
           BLACKFRAME LABS — VIDEO EDITING STUDIO
         </div>
-        <div style={{ display: "flex", fontSize: 84, lineHeight: 0.98, letterSpacing: -2, fontWeight: 800, maxWidth: 960, textTransform: "uppercase" }}>{site.hero.headline}</div>
+        <div style={{ display: "flex", fontSize: 92, lineHeight: 1, letterSpacing: -4, fontWeight: 500, maxWidth: 980 }}>{site.hero.headline}</div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 26, color: "rgba(255,255,255,0.62)" }}>
           <span>{site.tagline}</span>
           <span>{site.url.replace("https://", "")}</span>

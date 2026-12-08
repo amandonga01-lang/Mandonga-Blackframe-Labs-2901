@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo } from "next/font/google";
+import { Archivo, Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "@/styles/globals.css";
 import Nav from "@/components/layout/Nav";
@@ -11,7 +11,11 @@ import HashRedirect from "@/components/layout/HashRedirect";
 import { site } from "@/content/site";
 import { JsonLd, organizationLd } from "@/lib/seo";
 
-// One variable family carries the whole brand: wdth 125 for display, 100 for text, weights 300 to 900.
+// Editorial system: Geist for headlines and text, Instrument Serif italic for the one emphasised phrase,
+// Geist Mono for labels. Archivo Expanded is kept only for the BLACKFRAME wordmark.
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
+const geistMono = Geist_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-geist-mono", display: "swap" });
+const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["italic"], variable: "--font-serif", display: "swap" });
 const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
 
 export const metadata: Metadata = {
@@ -28,7 +32,7 @@ const adobeKit = process.env.NEXT_PUBLIC_ADOBE_FONTS_KIT;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={archivo.variable}>
+    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${serif.variable} ${archivo.variable}`}>
       <head>
         {adobeKit && (
           <>

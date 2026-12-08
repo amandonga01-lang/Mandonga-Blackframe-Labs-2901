@@ -12,13 +12,14 @@ export default function Hero() {
     <section className="relative isolate overflow-hidden min-h-[100svh] flex flex-col">
       {/* The black hole: right of the copy on desktop, a soft backdrop on phones. */}
       <div className="pointer-events-none absolute -z-10 inset-0">
-        <BlackHole className="absolute aspect-[16/10] w-[160vw] left-1/2 -translate-x-1/2 top-[-1%] md:w-[120vw] md:top-[-6%] md:opacity-70 lg:opacity-100 lg:w-[min(78vw,1240px)] lg:left-auto lg:right-[-14vw] lg:translate-x-0 lg:top-1/2 lg:-translate-y-1/2" />
+        <BlackHole className="absolute aspect-[16/10] w-[160vw] left-1/2 -translate-x-1/2 top-[-1%] md:w-[120vw] md:top-[-6%] md:opacity-70 lg:opacity-100 lg:w-[min(88vw,1420px)] lg:left-auto lg:right-[-22vw] lg:translate-x-0 lg:top-1/2 lg:-translate-y-1/2" />
         <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_0%_100%,rgb(13_13_13/0.9),transparent_60%)]" />
+        <div className="absolute inset-0 hidden lg:block bg-[linear-gradient(90deg,rgb(13_13_13/0.9)_0%,rgb(13_13_13/0.7)_32%,transparent_52%)]" />
       </div>
 
       <div className="wrap relative w-full flex-1 flex flex-col justify-end pt-[min(86vw,380px)] md:pt-56 lg:pt-36 pb-10 md:pb-14">
         <TimecodeLabel index={0} rec>{site.hero.label}</TimecodeLabel>
-        <RevealLines as="h1" immediate className="t-hero mt-6 max-w-[17ch]" lines={site.hero.lines} />
+        <RevealLines as="h1" immediate className="t-hero mt-6 max-w-[14ch]" lines={site.hero.lines} />
         <p className="t-body mt-7 max-w-[46ch]"><Rich text={site.hero.sub} /></p>
         <div className="mt-9 flex flex-wrap gap-3">
           <Button href={bookingUrl()} event="book_call_click" size="lg">Book a call</Button>

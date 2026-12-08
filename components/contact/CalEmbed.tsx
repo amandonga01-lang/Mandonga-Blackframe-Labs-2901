@@ -7,7 +7,7 @@ export default function CalEmbed() {
     return (
       <div className="rounded-xl border border-muted p-8 md:p-12 flex flex-col gap-6">
         <p className="t-mono text-text-3">Talk to an editor</p>
-        <p className="font-display text-[clamp(18px,1.4vw,22px)] leading-[1.3] max-w-[34ch]">Message us directly and the person who&apos;ll edit your videos replies, usually the same day.</p>
+        <p className="t-h3 max-w-[34ch]">Message us directly and the person who&apos;ll edit your videos replies, usually the same day.</p>
         <div className="flex flex-wrap gap-3">
           <a href={`mailto:${site.email}?subject=Intro%20call`} className="t-mono rounded-full border border-muted px-5 py-3 hover:border-text">{site.email}</a>
           <a href={whatsappLink("Hi, I'd like to book an intro call.")} target="_blank" rel="noopener noreferrer" className="t-mono rounded-full border border-muted px-5 py-3 hover:border-text">WhatsApp {site.whatsapp.display}</a>

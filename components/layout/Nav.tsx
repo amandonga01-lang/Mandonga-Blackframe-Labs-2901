@@ -68,7 +68,7 @@ export default function Nav() {
             })}
           </ul>
           <div className="ml-auto lg:ml-0 flex items-center gap-2">
-            <Button href={bookingUrl()} event="book_call_click" variant="outline" className="max-sm:h-10 max-sm:px-3.5 max-sm:gap-2 max-sm:text-[11px]">
+            <Button href={bookingUrl()} event="book_call_click" variant="outline" className="max-sm:h-10 max-sm:px-3.5 max-sm:gap-2 max-sm:text-[14px]">
               <span className="sm:hidden">Book</span>
               <span className="max-sm:hidden">Book a call</span>
             </Button>

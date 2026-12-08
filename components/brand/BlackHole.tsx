@@ -23,76 +23,92 @@ float noise(vec2 p){
 }
 float fbm(vec2 p){
   float v = 0.0, a = 0.5;
-  for (int i = 0; i < 5; i++) { v += a * noise(p); p = p * 2.03 + 17.1; a *= 0.5; }
+  for (int i = 0; i < 5; i++) { v += a * noise(p); p = p * 2.07 + 17.1; a *= 0.5; }
   return v;
 }
 float sq(float x){ return x * x; }
-vec3 pal(float t){
-  vec3 deep = vec3(0.10, 0.04, 0.34);
-  vec3 violet = vec3(0.482, 0.361, 1.0);
-  vec3 lav = vec3(0.86, 0.82, 1.0);
-  vec3 c = mix(deep, violet, smoothstep(0.0, 0.4, t));
-  c = mix(c, lav, smoothstep(0.4, 0.78, t));
-  return mix(c, vec3(1.0), smoothstep(0.78, 1.05, t));
+
+// Gas texture of the disk at radius rr (in shadow radii) and angle ang. Inner gas orbits faster.
+float gas(float rr, float ang, float t){
+  float spin = t * 0.75 / rr;
+  float big = fbm(vec2(rr * 2.6, ang * 3.0 - spin));
+  float lanes = fbm(vec2(rr * 13.0, ang * 1.6 - spin * 1.25));
+  float grain = noise(vec2(rr * 55.0, ang * 9.0 - spin * 1.6));
+  return (0.3 + 1.0 * big) * (0.45 + 0.85 * lanes) * (0.8 + 0.4 * grain);
+}
+float heat(float rr, float inner){ return pow(inner / max(rr, inner), 1.8); }
+
+// Temperature ramp: deep violet -> brand violet -> lavender -> white-hot.
+vec3 ramp(float x){
+  vec3 c = mix(vec3(0.09, 0.03, 0.30), vec3(0.482, 0.361, 1.0), smoothstep(0.0, 0.35, x));
+  c = mix(c, vec3(0.80, 0.74, 1.0), smoothstep(0.35, 0.75, x));
+  return mix(c, vec3(1.0, 0.98, 1.0), smoothstep(0.75, 1.1, x));
 }
 
 void main(){
   vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
-  float a = -0.14 + uTilt.x * 0.04;
+  float a = -0.13 + uTilt.x * 0.04;
   float ca = cos(a), sa = sin(a);
   p = mat2(ca, sa, -sa, ca) * p;
-  float R = 0.165;
+  float R = 0.2;
   float d = length(p);
-  float th = atan(p.y, p.x);
   float lr = d / R;
+  float th = atan(p.y, p.x);
   float t = uTime;
+  float shadow = smoothstep(0.985, 1.0, lr);
 
-  // Faint stars, pushed away from the hole.
-  vec2 sp = p * 70.0;
-  float star = step(0.995, hash(floor(sp))) * smoothstep(0.45, 0.0, length(fract(sp) - 0.5));
-  vec3 col = vec3(star * 0.35 * smoothstep(1.6, 3.5, lr));
+  // Background: stars and a faint nebula, both bent around the hole.
+  vec2 pw = p * (1.0 + 1.8 * R * R / max(d * d, 1e-4));
+  vec2 sp = pw * 80.0;
+  float sh = hash(floor(sp));
+  float star = step(0.994, sh) * smoothstep(0.5, 0.0, length(fract(sp) - 0.5)) * (0.4 + 0.6 * fract(sh * 91.0));
+  float neb = fbm(pw * 2.2 + vec2(t * 0.006, 0.0));
+  vec3 col = vec3(0.10, 0.05, 0.28) * smoothstep(0.45, 0.95, neb) * 0.55;
+  col += vec3(star) * 0.55 * smoothstep(1.5, 3.0, lr);
+  col *= shadow;
 
-  // Accretion disk: the equatorial plane seen nearly edge-on.
-  float incl = 0.2 + uTilt.y * 0.03;
-  vec2 q = vec2(p.x, p.y / incl);
-  float rd = length(q);
+  // Accretion disk, nearly edge-on.
+  float incl = 0.17 + uTilt.y * 0.03;
+  vec2 q = vec2(p.x, p.y / incl) / R;
+  float rr = length(q);
   float phi = atan(q.y, q.x);
-  float inner = R * 1.35, outer = R * 4.6;
-  float band = smoothstep(inner, inner * 1.12, rd) * (1.0 - smoothstep(inner * 1.25, outer, rd));
-  float spin = t * 0.9 / (rd / R);                       // inner gas orbits faster
-  float swirl = fbm(vec2(rd * 16.0, phi * 3.0 - spin));
-  float lanes = fbm(vec2(rd * 70.0, phi * 1.2 - spin * 1.3));
-  float emis = band * (0.35 + 0.95 * swirl) * (0.55 + 0.7 * lanes) * 1.15;
-  emis *= pow(inner / max(rd, inner), 1.5);               // hotter near the hole
-  emis *= 1.0 + 0.6 * (-p.x / (abs(p.x) + R * 1.5));      // approaching side brighter
+  float inner = 1.45, outer = 5.6;
   float front = step(q.y, 0.0);
-  float shadow = smoothstep(R * 0.985, R * 1.005, d);
-  emis *= mix(shadow, 1.0, front);                        // far side hides behind the shadow
+  float dop = 1.0 + 1.0 * (-p.x / (abs(p.x) + R * 1.1));          // approaching (left) side beams brighter
+  float emis = 0.0;
+  float band = smoothstep(inner, inner + 0.12, rr) * (1.0 - smoothstep(inner + 0.5, outer, rr));
+  if (band > 0.0) emis = band * gas(rr, phi, t) * heat(rr, inner) * dop * 1.6 * mix(shadow, 1.0, front);
 
-  // Far side of the disk, bent over the top and under the bottom of the shadow.
-  float arcBand = smoothstep(1.05, 1.1, lr) * (1.0 - smoothstep(1.14, 1.52, lr));
-  float arcAng = pow(abs(sin(th)), 0.55);
-  float arcSw = fbm(vec2(lr * 34.0, th * 2.5 - t * 0.45));
-  float arc = arcBand * arcAng * (0.35 + 1.0 * arcSw) * (1.0 + 0.45 * (-cos(th))) * 1.1;
-  arc *= mix(0.4, 1.0, step(0.0, p.y));
+  // Light from the far side of the disk, lensed into an arc over the top and a thinner one underneath.
+  float top = smoothstep(-0.25, 0.25, sin(th));
+  float width = mix(0.32, 0.72, top);
+  float arcBand = smoothstep(1.035, 1.075, lr) * (1.0 - smoothstep(1.1, 1.1 + width, lr));
+  float arc = 0.0;
+  if (arcBand > 0.0) {
+    float rl = inner + (lr - 1.05) * 5.5;
+    arc = arcBand * pow(abs(sin(th)), 0.45) * gas(rl, th, t) * heat(rl, inner)
+        * (1.0 + 0.7 * (-cos(th))) * mix(0.55, 1.35, top);
+  }
 
-  // Photon ring: a razor-thin, hot circle right at the edge.
-  float ring = exp(-sq((lr - 1.015) * 30.0)) * 1.3 + exp(-sq((lr - 1.03) * 7.0)) * 0.22;
+  // Photon rings: a razor-thin hot circle and a fainter secondary image just outside it.
+  float ring = exp(-sq((lr - 1.012) * 38.0)) * 1.6 + exp(-sq((lr - 1.055) * 60.0)) * 0.35 + exp(-sq((lr - 1.03) * 6.0)) * 0.25;
+  // Bloom: soft light hugging the disk plane and the hole.
+  float bloom = 0.35 * exp(-abs(p.y) / (R * 0.28)) * smoothstep(outer * R, R * 0.8, abs(p.x)) * dop
+              + 0.22 * exp(-max(lr - 1.0, 0.0) * 1.4);
 
-  float halo = 0.12 * exp(-max(lr - 1.0, 0.0) * 1.6);
-  float I = (arc + ring + halo) * shadow + emis;
-
-  col += pal(min(I, 1.1)) * I * 1.25;
-  col = 1.0 - exp(-col * 1.5);                            // filmic tone map
+  float I = (arc + ring) * shadow + emis + bloom * shadow;
+  vec3 light = ramp(min(I, 1.2)) * I * 1.35;
+  light *= mix(vec3(0.82, 0.78, 1.12), vec3(1.06, 1.02, 1.0), clamp(dop * 0.5, 0.0, 1.0));   // beaming tint
+  col += light;
+  col = 1.0 - exp(-col * 1.6);                                    // filmic tone map
 
   // The frame line from the logo.
-  float line = exp(-sq(p.y * 700.0)) * smoothstep(R * 5.5, R * 1.2, abs(p.x)) * 0.85;
-  col += vec3(line) * mix(0.35, 1.0, step(0.0, -p.x + R * 4.0));
+  float line = exp(-sq(p.y * 650.0)) * smoothstep(R * 6.0, R * 1.2, abs(p.x));
+  col += vec3(line) * 0.9;
 
-  // Fade the frame edges into the page so the canvas never shows a seam.
+  // Fade the canvas edges into the page.
   vec2 e = gl_FragCoord.xy / uRes;
-  float edge = smoothstep(0.0, 0.12, e.x) * smoothstep(0.0, 0.12, 1.0 - e.x) * smoothstep(0.0, 0.14, e.y) * smoothstep(0.0, 0.14, 1.0 - e.y);
-  col *= edge;
+  col *= smoothstep(0.0, 0.14, e.x) * smoothstep(0.0, 0.14, 1.0 - e.x) * smoothstep(0.0, 0.16, e.y) * smoothstep(0.0, 0.16, 1.0 - e.y);
   vec3 ink = vec3(13.0 / 255.0);
   gl_FragColor = vec4(ink + col * (1.0 - ink), 1.0);
 }`;
@@ -135,7 +151,7 @@ export default function BlackHole({ className = "" }: { className?: string }) {
 
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const fine = window.matchMedia("(pointer: fine)").matches;
-    const dpr = Math.min(window.devicePixelRatio || 1, fine ? 1.5 : 1);
+    const dpr = Math.min(window.devicePixelRatio || 1, fine ? 1.25 : 1);
     const size = () => {
       const r = c.getBoundingClientRect();
       c.width = Math.max(1, Math.round(r.width * dpr));

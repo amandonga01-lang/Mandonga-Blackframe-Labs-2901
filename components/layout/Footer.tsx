@@ -13,7 +13,7 @@ export default function Footer() {
     <footer className="relative overflow-hidden border-t border-line mt-0">
       {/* Brand line: the tagline set wide, with the mark. */}
       <div className="wrap flex flex-wrap items-center justify-between gap-6 pt-16 md:pt-20">
-        <p className="t-h2 max-w-[18ch]"><strong>{site.tagline}</strong></p>
+        <p className="t-h1 max-w-[16ch]">We edit <strong>beyond the frame.</strong></p>
         <Mark className="h-10 md:h-14 w-auto text-text" />
       </div>
       <div className="wrap grid-12 gap-y-12 pt-14 pb-16 md:pt-16 md:pb-20">
@@ -49,7 +49,7 @@ export default function Footer() {
       </div>
       {/* Oversized outline wordmark, cropped by the page edge. */}
       <div aria-hidden="true" className="select-none overflow-hidden">
-        <p className="t-outline font-display [font-stretch:125%] font-[900] uppercase leading-[0.78] tracking-[-0.03em] text-center text-[12vw] translate-y-[10%] whitespace-nowrap">Blackframe</p>
+        <p className="t-outline font-wordmark font-[900] uppercase leading-[0.78] tracking-[-0.03em] text-center text-[11.2vw] translate-y-[10%] whitespace-nowrap">Blackframe</p>
       </div>
       <div className="wrap flex flex-wrap items-center justify-between gap-4 border-t border-line py-6 t-mono text-text-3">
         <span>© {new Date().getFullYear()} {site.legalName}</span>
