@@ -3,19 +3,32 @@ import { useEffect, useRef, useState } from "react";
 import Horizon from "./Horizon";
 
 /**
- * The logo's black hole, rendered live in a small WebGL fragment shader (no libraries):
- * a turbulent accretion disk with differential rotation and Doppler brightening, the lensed
- * image of the far side wrapping over and under the shadow, a thin photon ring, and the
- * brand's frame line cutting through it. Pauses off-screen; one still frame for reduced motion.
- * The CSS <Horizon /> stays underneath as the instant first paint and the no-WebGL fallback.
+ * The logo's black hole as a real 3D scene in three.js.
+ *
+ * Every pixel fires a light ray from the camera and integrates it through Schwarzschild gravity
+ * (the photon-orbit equation a = -1.5·h²·x / r⁵, units where the event horizon is r = 1).
+ * Where a ray crosses the disk plane it picks up light from the accretion disk; rays that fall
+ * in are black; rays that escape sample a star field and nebula, so the background is lensed too.
+ * That one rule produces everything you see: the far side of the disk bent over the top and
+ * under the bottom, the photon rings, Doppler beaming (the approaching side burns brighter
+ * and whiter), and the hole's shadow.
+ *
+ * Performance: rendered below native resolution and capped at 30 fps, paused off-screen or
+ * when the tab is hidden, one still frame for reduced motion. three.js loads after first paint;
+ * the CSS <Horizon /> is the instant first frame and the no-WebGL fallback.
  */
-const FRAG = `
+const FRAG = /* glsl */ `
 precision highp float;
 uniform vec2 uRes;
 uniform float uTime;
-uniform vec2 uTilt;
+uniform vec2 uMouse;
+
+#define STEPS __STEPS__
+#define DISK_IN 2.6
+#define DISK_OUT 15.0
 
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float hash3(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
 float noise(vec2 p){
   vec2 i = floor(p), f = fract(p);
   vec2 u = f * f * (3.0 - 2.0 * f);
@@ -23,88 +36,108 @@ float noise(vec2 p){
 }
 float fbm(vec2 p){
   float v = 0.0, a = 0.5;
-  for (int i = 0; i < 5; i++) { v += a * noise(p); p = p * 2.07 + 17.1; a *= 0.5; }
+  for (int i = 0; i < 5; i++) { v += a * noise(p); p = p * 2.03 + 17.1; a *= 0.5; }
   return v;
 }
-float sq(float x){ return x * x; }
+mat2 rot(float a){ float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
 
-// Gas texture of the disk at radius rr (in shadow radii) and angle ang. Inner gas orbits faster.
-float gas(float rr, float ang, float t){
-  float spin = t * 0.75 / rr;
-  float big = fbm(vec2(rr * 2.6, ang * 3.0 - spin));
-  float lanes = fbm(vec2(rr * 13.0, ang * 1.6 - spin * 1.25));
-  float grain = noise(vec2(rr * 55.0, ang * 9.0 - spin * 1.6));
-  return (0.3 + 1.0 * big) * (0.45 + 0.85 * lanes) * (0.8 + 0.4 * grain);
-}
-float heat(float rr, float inner){ return pow(inner / max(rr, inner), 1.8); }
-
-// Temperature ramp: deep violet -> brand violet -> lavender -> white-hot.
+// Temperature ramp in brand colours: deep violet -> #7B5CFF -> lavender -> white-hot.
 vec3 ramp(float x){
-  vec3 c = mix(vec3(0.09, 0.03, 0.30), vec3(0.482, 0.361, 1.0), smoothstep(0.0, 0.35, x));
-  c = mix(c, vec3(0.80, 0.74, 1.0), smoothstep(0.35, 0.75, x));
-  return mix(c, vec3(1.0, 0.98, 1.0), smoothstep(0.75, 1.1, x));
+  vec3 c = mix(vec3(0.07, 0.02, 0.26), vec3(0.482, 0.361, 1.0), smoothstep(0.0, 0.35, x));
+  c = mix(c, vec3(0.80, 0.75, 1.0), smoothstep(0.35, 0.8, x));
+  return mix(c, vec3(1.0), smoothstep(0.8, 1.4, x));
+}
+
+// Light emitted where the ray crosses the disk at point p, travelling along dir (camera-bound reversed).
+vec4 disk(vec3 p, vec3 dir){
+  float r = length(p.xz);
+  // Keplerian shear: inner gas laps the outer gas.
+  float omega = 2.2 / pow(r, 1.5);
+  vec2 q = rot(uTime * omega) * p.xz;
+  float clumps = fbm(q * 0.55 + 3.0);
+  float lanes = 0.6 + 0.4 * sin(r * 4.0 + fbm(q * 1.1) * 6.0);
+  float fine = fbm(q * 3.2);
+  float profile = pow(DISK_IN / r, 1.35) * smoothstep(DISK_IN, DISK_IN + 0.5, r) * smoothstep(DISK_OUT, DISK_OUT - 6.0, r);
+  float dens = profile * (0.35 + 1.1 * clumps) * lanes * (0.75 + 0.5 * fine);
+
+  // Doppler beaming: gas orbits counter-clockwise at ~ sqrt(1 / 2(r-1)).
+  vec3 u = normalize(vec3(-p.z, 0.0, p.x));
+  float v = min(sqrt(0.5 / (r - 1.0)), 0.5);
+  float gamma = 1.0 / sqrt(1.0 - v * v);
+  float g = 1.0 / (gamma * (1.0 - v * dot(u, -dir)));
+  float beam = clamp(g * g, 0.6, 2.8);
+
+  float I = dens * beam;
+  vec3 c = ramp(I * 0.5 + (g - 1.0) * 0.4) * I * 3.4;
+  return vec4(c, clamp(dens * 1.1, 0.0, 0.95));
+}
+
+vec3 sky(vec3 d){
+  vec3 g = d * 190.0;
+  vec3 cell = floor(g);
+  float h = hash3(cell);
+  float star = step(0.9975, h) * smoothstep(0.55, 0.0, length(fract(g) - 0.5)) * (0.3 + 0.7 * fract(h * 97.0));
+  float neb = fbm(vec2(atan(d.z, d.x) * 1.6, d.y * 3.5) + 4.0);
+  return vec3(star) * 0.8 + vec3(0.09, 0.04, 0.26) * smoothstep(0.5, 1.0, neb) * 0.7;
 }
 
 void main(){
-  vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
-  float a = -0.13 + uTilt.x * 0.04;
-  float ca = cos(a), sa = sin(a);
-  p = mat2(ca, sa, -sa, ca) * p;
-  float R = 0.2;
-  float d = length(p);
-  float lr = d / R;
-  float th = atan(p.y, p.x);
-  float t = uTime;
-  float shadow = smoothstep(0.985, 1.0, lr);
+  vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+  uv = rot(-0.13) * uv;                                   // the logo's tilt
 
-  // Background: stars and a faint nebula, both bent around the hole.
-  vec2 pw = p * (1.0 + 1.8 * R * R / max(d * d, 1e-4));
-  vec2 sp = pw * 80.0;
-  float sh = hash(floor(sp));
-  float star = step(0.994, sh) * smoothstep(0.5, 0.0, length(fract(sp) - 0.5)) * (0.4 + 0.6 * fract(sh * 91.0));
-  float neb = fbm(pw * 2.2 + vec2(t * 0.006, 0.0));
-  vec3 col = vec3(0.10, 0.05, 0.28) * smoothstep(0.45, 0.95, neb) * 0.55;
-  col += vec3(star) * 0.55 * smoothstep(1.5, 3.0, lr);
-  col *= shadow;
+  float yaw = 0.18 * sin(uTime * 0.025) + uMouse.x * 0.22;
+  float pitch = 0.16 + uMouse.y * 0.05;                  // just above the disk plane
+  float dist = 42.0;
+  vec3 ro = dist * vec3(sin(yaw) * cos(pitch), sin(pitch), -cos(yaw) * cos(pitch));
+  vec3 fw = normalize(-ro);
+  vec3 rt = normalize(cross(vec3(0.0, 1.0, 0.0), fw));
+  vec3 up = cross(fw, rt);
+  vec3 vel = normalize(fw * 2.4 + rt * uv.x + up * uv.y);
+  vec3 pos = ro;
+  vec3 hv = cross(pos, vel);
+  float h2 = dot(hv, hv);
 
-  // Accretion disk, nearly edge-on.
-  float incl = 0.17 + uTilt.y * 0.03;
-  vec2 q = vec2(p.x, p.y / incl) / R;
-  float rr = length(q);
-  float phi = atan(q.y, q.x);
-  float inner = 1.45, outer = 5.6;
-  float front = step(q.y, 0.0);
-  float dop = 1.0 + 1.0 * (-p.x / (abs(p.x) + R * 1.1));          // approaching (left) side beams brighter
-  float emis = 0.0;
-  float band = smoothstep(inner, inner + 0.12, rr) * (1.0 - smoothstep(inner + 0.5, outer, rr));
-  if (band > 0.0) emis = band * gas(rr, phi, t) * heat(rr, inner) * dop * 1.6 * mix(shadow, 1.0, front);
-
-  // Light from the far side of the disk, lensed into an arc over the top and a thinner one underneath.
-  float top = smoothstep(-0.25, 0.25, sin(th));
-  float width = mix(0.32, 0.72, top);
-  float arcBand = smoothstep(1.035, 1.075, lr) * (1.0 - smoothstep(1.1, 1.1 + width, lr));
-  float arc = 0.0;
-  if (arcBand > 0.0) {
-    float rl = inner + (lr - 1.05) * 5.5;
-    arc = arcBand * pow(abs(sin(th)), 0.45) * gas(rl, th, t) * heat(rl, inner)
-        * (1.0 + 0.7 * (-cos(th))) * mix(0.55, 1.35, top);
+  vec4 acc = vec4(0.0);
+  float minR = 1e3;
+  bool captured = false;
+  for (int i = 0; i < STEPS; i++) {
+    float r = length(pos);
+    float dt = clamp(0.06 * r, 0.025, 2.0);
+    vel += -1.5 * h2 * pos / pow(r, 5.0) * dt;
+    vec3 np = pos + vel * dt;
+    if (pos.y * np.y < 0.0) {
+      vec3 hp = mix(pos, np, pos.y / (pos.y - np.y));
+      float dr = length(hp.xz);
+      if (dr > DISK_IN && dr < DISK_OUT) {
+        vec4 c = disk(hp, normalize(vel));
+        acc.rgb += (1.0 - acc.a) * c.rgb;
+        acc.a += (1.0 - acc.a) * c.a;
+      }
+    }
+    pos = np;
+    r = length(pos);
+    minR = min(minR, r);
+    if (r < 1.0) { captured = true; break; }
+    if (acc.a > 0.98) break;
+    if (r > dist * 1.6 && dot(pos, vel) > 0.0) break;
   }
 
-  // Photon rings: a razor-thin hot circle and a fainter secondary image just outside it.
-  float ring = exp(-sq((lr - 1.012) * 38.0)) * 1.6 + exp(-sq((lr - 1.055) * 60.0)) * 0.35 + exp(-sq((lr - 1.03) * 6.0)) * 0.25;
-  // Bloom: soft light hugging the disk plane and the hole.
-  float bloom = 0.35 * exp(-abs(p.y) / (R * 0.28)) * smoothstep(outer * R, R * 0.8, abs(p.x)) * dop
-              + 0.22 * exp(-max(lr - 1.0, 0.0) * 1.4);
+  vec3 col = acc.rgb;
+  if (!captured) {
+    col += (1.0 - acc.a) * sky(normalize(vel));
+    // Photon ring: rays that skim the photon sphere (r = 1.5) pile up light.
+    float ring = exp(-pow(max(minR - 1.5, 0.0) * 9.0, 1.15));
+    col += (1.0 - acc.a) * vec3(0.85, 0.80, 1.0) * ring * 2.6;
+  }
+  // Soft bloom around the shadow.
+  col += vec3(0.30, 0.20, 0.85) * 0.16 * exp(-max(minR - 1.0, 0.0) * 0.45) * (captured ? 0.0 : 1.0);
 
-  float I = (arc + ring) * shadow + emis + bloom * shadow;
-  vec3 light = ramp(min(I, 1.2)) * I * 1.35;
-  light *= mix(vec3(0.82, 0.78, 1.12), vec3(1.06, 1.02, 1.0), clamp(dop * 0.5, 0.0, 1.0));   // beaming tint
-  col += light;
-  col = 1.0 - exp(-col * 1.6);                                    // filmic tone map
+  col = 1.0 - exp(-col * 1.55);                           // filmic tone map
 
-  // The frame line from the logo.
-  float line = exp(-sq(p.y * 650.0)) * smoothstep(R * 6.0, R * 1.2, abs(p.x));
-  col += vec3(line) * 0.9;
+  // The frame line from the logo, cutting through.
+  vec2 s = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+  s = rot(-0.13) * s;
+  col += vec3(exp(-pow(s.y * 620.0, 2.0)) * smoothstep(1.1, 0.12, abs(s.x)) * 0.85);
 
   // Fade the canvas edges into the page.
   vec2 e = gl_FragCoord.xy / uRes;
@@ -113,7 +146,7 @@ void main(){
   gl_FragColor = vec4(ink + col * (1.0 - ink), 1.0);
 }`;
 
-const VERT = `attribute vec2 a; void main(){ gl_Position = vec4(a, 0.0, 1.0); }`;
+const VERT = /* glsl */ `void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
 export default function BlackHole({ className = "" }: { className?: string }) {
   const wrap = useRef<HTMLDivElement>(null);
@@ -121,86 +154,103 @@ export default function BlackHole({ className = "" }: { className?: string }) {
   const [live, setLive] = useState(false);
 
   useEffect(() => {
-    const c = canvas.current!;
-    const gl = c.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power", preserveDrawingBuffer: false });
-    if (!gl) return;
-    const sh = (type: number, src: string) => {
-      const s = gl.createShader(type)!;
-      gl.shaderSource(s, src);
-      gl.compileShader(s);
-      return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
-    };
-    const vs = sh(gl.VERTEX_SHADER, VERT), fs = sh(gl.FRAGMENT_SHADER, FRAG);
-    if (!vs || !fs) return;
-    const prog = gl.createProgram()!;
-    gl.attachShader(prog, vs);
-    gl.attachShader(prog, fs);
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
-    gl.useProgram(prog);
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const loc = gl.getAttribLocation(prog, "a");
-    c.addEventListener("webglcontextlost", () => setLive(false));
-    gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const uRes = gl.getUniformLocation(prog, "uRes");
-    const uTime = gl.getUniformLocation(prog, "uTime");
-    const uTilt = gl.getUniformLocation(prog, "uTilt");
-
+    let disposed = false;
+    let cleanup = () => {};
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const fine = window.matchMedia("(pointer: fine)").matches;
-    const dpr = Math.min(window.devicePixelRatio || 1, fine ? 1.25 : 1);
-    const size = () => {
-      const r = c.getBoundingClientRect();
-      c.width = Math.max(1, Math.round(r.width * dpr));
-      c.height = Math.max(1, Math.round(r.height * dpr));
-      gl.viewport(0, 0, c.width, c.height);
-    };
-    size();
-    const ro = new ResizeObserver(() => { size(); if (still || !running) draw(performance.now()); });
-    ro.observe(c);
 
-    // Gentle parallax: the disk tilts a touch toward the pointer.
-    let tx = 0, ty = 0, mx = 0, my = 0;
-    const onMove = (e: PointerEvent) => { mx = e.clientX / window.innerWidth - 0.5; my = e.clientY / window.innerHeight - 0.5; };
-    if (fine && !still) window.addEventListener("pointermove", onMove, { passive: true });
+    import("three").then((THREE) => {
+      if (disposed || !canvas.current || !wrap.current) return;
+      const c = canvas.current;
+      let renderer: InstanceType<typeof THREE.WebGLRenderer>;
+      try {
+        renderer = new THREE.WebGLRenderer({
+          canvas: c,
+          antialias: false,
+          alpha: false,
+          powerPreference: "high-performance",
+          preserveDrawingBuffer: location.search.includes("capture"), // only for screenshots
+        });
+      } catch {
+        return; // no WebGL: the CSS horizon stays
+      }
+      // Below native resolution: the image is soft light, so it scales up cleanly.
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      renderer.setPixelRatio(fine ? Math.max(1, dpr * 0.75) : Math.max(0.8, dpr * 0.55));
+      const scene = new THREE.Scene();
+      const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+      const uniforms = {
+        uRes: { value: new THREE.Vector2(1, 1) },
+        uTime: { value: 18 },
+        uMouse: { value: new THREE.Vector2(0, 0) },
+      };
+      const material = new THREE.ShaderMaterial({
+        vertexShader: VERT,
+        fragmentShader: FRAG.replace("__STEPS__", fine ? "150" : "100"),
+        uniforms,
+        depthTest: false,
+        depthWrite: false,
+      });
+      const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+      scene.add(quad);
 
-    const t0 = performance.now();
-    let raf = 0, running = false, first = true;
-    function draw(now: number) {
-      tx += (mx - tx) * 0.04;
-      ty += (my - ty) * 0.04;
-      gl!.uniform2f(uRes, c.width, c.height);
-      gl!.uniform1f(uTime, still ? 12 : (now - t0) / 1000);
-      gl!.uniform2f(uTilt, tx, ty);
-      gl!.drawArrays(gl!.TRIANGLES, 0, 3);
-      if (first) { first = false; setLive(true); }
-    }
-    const loop = (now: number) => { draw(now); raf = requestAnimationFrame(loop); };
-    const start = () => { if (!running && !still && !document.hidden) { running = true; raf = requestAnimationFrame(loop); } };
-    const stop = () => { running = false; cancelAnimationFrame(raf); };
-    let visible = false;
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) start(); else stop(); });
-    io.observe(wrap.current!);
-    const onVis = () => (document.hidden ? stop() : visible && start());
-    document.addEventListener("visibilitychange", onVis);
-    draw(performance.now());
+      const size = () => {
+        const r = c.getBoundingClientRect();
+        renderer.setSize(r.width, r.height, false);
+        renderer.getDrawingBufferSize(uniforms.uRes.value);
+      };
+      size();
 
-    return () => {
-      stop();
-      io.disconnect();
-      ro.disconnect();
-      document.removeEventListener("visibilitychange", onVis);
-      window.removeEventListener("pointermove", onMove);
-      // No loseContext(): React may re-run this effect on the same canvas, and a lost context cannot be revived.
-    };
+      let mx = 0, my = 0;
+      const onMove = (e: PointerEvent) => { mx = e.clientX / window.innerWidth - 0.5; my = e.clientY / window.innerHeight - 0.5; };
+      if (fine && !still) window.addEventListener("pointermove", onMove, { passive: true });
+
+      const t0 = performance.now();
+      let first = true;
+      const draw = (now: number) => {
+        uniforms.uMouse.value.x += (mx - uniforms.uMouse.value.x) * 0.05;
+        uniforms.uMouse.value.y += (-my - uniforms.uMouse.value.y) * 0.05;
+        uniforms.uTime.value = still ? 18 : 18 + (now - t0) / 1000;
+        renderer.render(scene, camera);
+        if (first) { first = false; setLive(true); }
+      };
+
+      let raf = 0, running = false, last = 0, visible = false;
+      const loop = (now: number) => {
+        raf = requestAnimationFrame(loop);
+        if (now - last < 1000 / 30) return; // 30 fps is plenty for slow gas
+        last = now;
+        draw(now);
+      };
+      const start = () => { if (!running && !still && !document.hidden && visible) { running = true; raf = requestAnimationFrame(loop); } };
+      const stop = () => { running = false; cancelAnimationFrame(raf); };
+      const ro = new ResizeObserver(() => { size(); if (!running) draw(performance.now()); });
+      ro.observe(c);
+      const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) start(); else stop(); });
+      io.observe(wrap.current);
+      const onVis = () => (document.hidden ? stop() : start());
+      document.addEventListener("visibilitychange", onVis);
+      c.addEventListener("webglcontextlost", () => { stop(); setLive(false); });
+      draw(performance.now());
+
+      cleanup = () => {
+        stop();
+        io.disconnect();
+        ro.disconnect();
+        document.removeEventListener("visibilitychange", onVis);
+        window.removeEventListener("pointermove", onMove);
+        material.dispose();
+        quad.geometry.dispose();
+        renderer.dispose(); // frees GPU memory but keeps the context alive for a re-run on the same canvas
+      };
+    });
+
+    return () => { disposed = true; cleanup(); };
   }, []);
 
   return (
     <div ref={wrap} aria-hidden="true" className={className.includes("absolute") ? className : `relative ${className}`}>
-      <Horizon className={`absolute left-1/2 top-1/2 w-[46%] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-1000 ${live ? "opacity-0" : "opacity-100"}`} />
+      <Horizon className={`absolute left-1/2 top-1/2 w-[40%] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-1000 ${live ? "opacity-0" : "opacity-100"}`} />
       <canvas ref={canvas} className={`absolute inset-0 h-full w-full transition-opacity duration-1000 ${live ? "opacity-100" : "opacity-0"}`} />
     </div>
   );
