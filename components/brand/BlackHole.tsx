@@ -23,6 +23,8 @@ uniform vec2 uRes;
 uniform float uTime;
 uniform vec2 uMouse;
 uniform float uTilt;
+uniform float uPitch;  // camera height above the disk plane (radians)
+uniform float uDist;   // camera distance (horizon radius = 1)
 
 #define STEPS __STEPS__
 #define DISK_IN 2.6
@@ -98,8 +100,8 @@ void main(){
   uv = rot(uTilt) * uv;                                   // tilt of the disk on screen
 
   float yaw = 0.18 * sin(uTime * 0.025) + uMouse.x * 0.22;
-  float pitch = 0.16 + uMouse.y * 0.05;                  // just above the disk plane
-  float dist = 42.0;
+  float pitch = uPitch + uMouse.y * 0.05;
+  float dist = uDist;
   vec3 ro = dist * vec3(sin(yaw) * cos(pitch), sin(pitch), -cos(yaw) * cos(pitch));
   vec3 fw = normalize(-ro);
   vec3 rt = normalize(cross(vec3(0.0, 1.0, 0.0), fw));
@@ -165,7 +167,15 @@ void main(){
 
 const VERT = /* glsl */ `void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
-export default function BlackHole({ className = "", tilt = -0.13 }: { className?: string; tilt?: number }) {
+export type BlackHoleCamera = () => { pitch: number; dist: number };
+
+/**
+ * `camera` is read every frame, so a parent can tie the view to scroll (swing down to edge-on, or fall in).
+ * Default: just above the disk (pitch 0.16) from distance 42.
+ */
+export default function BlackHole({ className = "", tilt = -0.13, camera }: { className?: string; tilt?: number; camera?: BlackHoleCamera }) {
+  const cam = useRef<BlackHoleCamera | undefined>(camera);
+  cam.current = camera;
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [live, setLive] = useState(false);
@@ -201,6 +211,8 @@ export default function BlackHole({ className = "", tilt = -0.13 }: { className?
         uTime: { value: 18 },
         uMouse: { value: new THREE.Vector2(0, 0) },
         uTilt: { value: tilt },
+        uPitch: { value: 0.16 },
+        uDist: { value: 42 },
       };
       const material = new THREE.ShaderMaterial({
         vertexShader: VERT,
@@ -229,6 +241,8 @@ export default function BlackHole({ className = "", tilt = -0.13 }: { className?
         uniforms.uMouse.value.x += (mx - uniforms.uMouse.value.x) * 0.05;
         uniforms.uMouse.value.y += (-my - uniforms.uMouse.value.y) * 0.05;
         uniforms.uTime.value = still ? 18 : 18 + (now - t0) / 1000;
+        const c = cam.current?.();
+        if (c) { uniforms.uPitch.value = c.pitch; uniforms.uDist.value = c.dist; }
         renderer.render(scene, camera);
         if (first) { first = false; setLive(true); }
       };

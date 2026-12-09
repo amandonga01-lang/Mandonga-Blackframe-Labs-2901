@@ -35,7 +35,7 @@ export default function VideoCard({ item, onOpen, sizes = "(max-width: 768px) 50
       data-cursor="play"
       className={`group block w-full text-left ${className}`}
     >
-      <span className={`crop relative block overflow-hidden rounded-lg bg-surface ${aspect}`}>
+      <span data-tilt className={`crop relative block overflow-hidden rounded-lg bg-surface ${aspect}`}>
         <span className="crop-b" />
         <Image src={item.poster} alt="" fill sizes={sizes} priority={priority} className="object-cover transition-transform duration-[1.2s] ease-studio group-hover:scale-[1.03]" />
         <VideoPlayer

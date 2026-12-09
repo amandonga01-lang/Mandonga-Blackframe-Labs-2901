@@ -8,6 +8,7 @@ import SmoothScroll from "@/components/layout/SmoothScroll";
 import Cursor from "@/components/layout/Cursor";
 import Grain from "@/components/layout/Grain";
 import PageGrid from "@/components/layout/PageGrid";
+import TiltField from "@/components/layout/TiltField";
 import HashRedirect from "@/components/layout/HashRedirect";
 import { site } from "@/content/site";
 import { JsonLd, organizationLd } from "@/lib/seo";
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Footer />
         <Grain />
         <Cursor />
+        <TiltField />
         <Analytics />
       </body>
     </html>

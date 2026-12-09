@@ -57,7 +57,7 @@ export default function ShowreelPlayer({ id = "showreel" }: { id?: string }) {
   };
 
   return (
-    <div ref={wrap} id={id} className="relative overflow-hidden rounded-xl bg-surface aspect-video scroll-mt-28">
+    <div ref={wrap} id={id} data-tilt="3" className="relative overflow-hidden rounded-xl bg-surface aspect-video scroll-mt-28">
       {!full ? (
         <button type="button" onClick={start} data-cursor="play" className="group absolute inset-0">
           <Image src={showreel.poster} alt="" fill sizes="100vw" className="object-cover" />

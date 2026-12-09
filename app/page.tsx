@@ -32,7 +32,7 @@ export default function Home() {
       {hasTestimonials() && <Testimonials index={next()} />}
       <AiHuman index={next()} />
       <Faq index={next()} items={faq} />
-      <FinalCta index={next()} cloud />
+      <FinalCta index={next()} hole />
       <JsonLd data={videoLd(portfolio.filter((p) => p.featured))} />
     </>
   );
