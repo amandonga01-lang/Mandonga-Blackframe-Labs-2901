@@ -11,7 +11,7 @@ export default function CaseGallery({ slugs }: { slugs: string[] }) {
     <>
       <div className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-x-[var(--gutter)] gap-y-12">
         {items.map((it, i) => (
-          <div key={it.slug} className={it.format === "landscape" ? "col-span-2" : ""}>
+          <div key={it.slug} className={it.format === "landscape" ? (items.length === 1 ? "col-span-2 md:col-span-4" : "col-span-2") : ""}>
             <VideoCard item={it} onOpen={() => setOpen(i)} />
           </div>
         ))}
