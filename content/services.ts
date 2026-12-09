@@ -110,7 +110,7 @@ export const services: Service[] = [
     title: "AI Video Editing",
     promise: "AI for speed and scale. Human editors for the finish.",
     tags: ["AI cuts", "AI captions", "AI b-roll", "Upscaling"],
-    sample: "ai-commercial-1",
+    sample: "ai-metabolism-animated-ad",
     summary: "AI-assisted workflows for rough cuts, captions, b-roll, voice and upscaling, so you get more output. Every edit is finished by an experienced human editor.",
     whatYouGet: ["AI rough cuts and selects", "AI captions and translations", "AI b-roll and generated scenes", "AI voice and upscaling", "A human editor's final pass on every video"],
     deliverables: ["Finished videos, not raw AI output"],
