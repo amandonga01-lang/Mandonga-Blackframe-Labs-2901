@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import PageHead from "@/components/sections/PageHead";
 import Reveal from "@/components/type/Reveal";
 import Button from "@/components/ui/Button";
+import StatChips from "@/components/ui/StatChip";
 import Faq from "@/components/sections/Faq";
 import FinalCta from "@/components/sections/FinalCta";
 import { packages } from "@/content/pricing";
@@ -11,52 +12,75 @@ import { pricingModels } from "@/content/copy";
 
 export const metadata: Metadata = { title: "Pricing", description: "Monthly packages for founders, podcasts and brands. Starter, Growth and Partner.", alternates: { canonical: "/pricing" } };
 
+const pad = (n: number) => String(n).padStart(2, "0");
+
 export default function PricingPage() {
   const priced = packages.some((p) => p.price);
+  // The middle card is drawn solid so the row has a focal point.
+  const featured = 1;
   return (
     <>
-      <PageHead label="Pricing" lines={priced ? ["Monthly packages."] : ["How pricing works."]} intro={priced ? "Most clients work with us monthly. One-off projects are quoted separately." : "Every job is priced on scope after a 15-minute call: what you need, how often, and how fast. You get a quote before anything starts."} />
+      <PageHead
+        label="Pricing"
+        lines={priced ? ["Monthly **packages.**"] : ["How pricing", "**works.**"]}
+        intro={priced ? "Most clients work with us monthly. One-off projects are quoted separately." : "Every job is priced on scope after a 15-minute call: what you need, how often, and how fast. You get a quote before anything starts."}
+        chips={[
+          { label: "Intro call", value: "15 min" },
+          { label: "Quote", value: "Before we start" },
+          { label: "First cut", value: "24–48 h" },
+        ]}
+      />
       <section className="wrap pb-[var(--section-y)]">
-        {priced ? (<>
-        <div className="grid gap-[var(--gutter)] md:grid-cols-3 items-stretch">
-          {packages.map((p, i) => (
-            <Reveal key={p.name} delay={i * 0.08}>
-              <div className={`relative flex h-full flex-col rounded-xl border p-8 md:p-10 ${"border-muted"}`}>
-                                <h2 className="t-h3">{p.name}</h2>
-                <p className="t-body mt-2 text-[length:var(--fs-0)]">{p.for}</p>
-                <p className="mt-10 font-display text-[length:clamp(var(--fs-4),4vw,var(--fs-6))] leading-none">
-                  {p.price ? <>from {p.price}<span className="text-[length:var(--fs-0)] text-text-3"> {p.per}</span></> : "Custom quote"}
-                </p>
-                <ul className="mt-10 flex flex-col">
-                  {p.includes.map((x) => <li key={x} className="border-t border-muted/70 py-3 text-[length:var(--fs-0)]">{x}</li>)}
-                </ul>
-                <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-muted/70 pt-6">
-                  <div><dt className="t-mono text-text-3">Turnaround</dt><dd className="mt-1 text-[length:var(--fs-0)] text-text-2">{p.turnaround}</dd></div>
-                  <div><dt className="t-mono text-text-3">Revisions</dt><dd className="mt-1 text-[length:var(--fs-0)] text-text-2">{p.revisions}</dd></div>
-                </dl>
-                <div className="mt-auto pt-10">
-                  <Button href={bookingUrl()} event="book_call_click" variant="outline" className="w-full justify-center">Book a call</Button>
-                </div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-</>) : (
-          <ol className="grid gap-[var(--gutter)] md:grid-cols-3">
+        {priced ? (
+          <ul className="grid gap-3 md:grid-cols-3 items-stretch">
+            {packages.map((p, i) => (
+              <li key={p.name}>
+                <Reveal className="h-full">
+                  <div className={`card-dash flex h-full flex-col p-6 md:p-9 ${i === featured ? "is-on" : ""}`}>
+                    <span className="font-display text-[length:var(--fs-4)] leading-none text-text-3">{pad(i + 1)}</span>
+                    <h2 className="t-h2 mt-6">{p.name}</h2>
+                    <p className="t-body mt-2">{p.for}</p>
+                    <p className="mt-8 font-display text-[length:clamp(var(--fs-4),4vw,var(--fs-6))] leading-none">
+                      {p.price ? <>from {p.price}<span className="font-sans normal-case text-[length:var(--fs-0)] text-text-3"> {p.per}</span></> : "Custom quote"}
+                    </p>
+                    <ul className="mt-8 flex flex-col">
+                      {p.includes.map((x) => (
+                        <li key={x} className="flex gap-3 border-t border-white/10 py-3 text-[length:var(--fs-0)]">
+                          <span aria-hidden="true" className="mt-[0.6em] size-1.5 shrink-0 rounded-full bg-signal" />
+                          {x}
+                        </li>
+                      ))}
+                    </ul>
+                    <StatChips className="mt-6" items={[{ label: "Turnaround", value: p.turnaround }, { label: "Revisions", value: p.revisions }]} />
+                    <div className="mt-auto pt-8">
+                      <Button href={bookingUrl()} event="book_call_click" variant={i === featured ? "primary" : "outline"} className="w-full justify-center">Book a call</Button>
+                    </div>
+                  </div>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <ol className="grid gap-3 md:grid-cols-3">
             {pricingModels.map((m, i) => (
               <li key={m.name}>
-                <Reveal delay={i * 0.08} className="h-full rounded-xl border border-muted p-8 md:p-10">
-                  <p className="t-mono text-text-3">{String(i + 1).padStart(2, "0")}</p>
-                  <h2 className="t-h3 mt-4">{m.name}</h2>
-                  <p className="t-body mt-3">{m.body}</p>
+                <Reveal className="h-full">
+                  <div className={`card-dash flex h-full flex-col p-6 md:p-9 ${i === featured ? "is-on" : ""}`}>
+                    <span className="font-display text-[length:clamp(var(--fs-5),5vw,var(--fs-6))] leading-none text-text-3">{pad(i + 1)}</span>
+                    <h2 className="t-h2 mt-6 md:mt-16">{m.name}</h2>
+                    <p className="t-body mt-4">{m.body}</p>
+                  </div>
                 </Reveal>
               </li>
             ))}
           </ol>
         )}
-        <Reveal className="mt-16 flex flex-col md:flex-row md:items-center justify-between gap-6 rounded-xl border border-muted p-8 md:p-10">
-          <p className="t-h3">Not sure which fits? Book a call and we'll tell you honestly.</p>
-          <Button href={bookingUrl()} event="book_call_click" size="lg">Book a call</Button>
+        <Reveal className="mt-3">
+          <div className="card-dash is-on relative isolate overflow-hidden p-6 md:p-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
+            <div aria-hidden="true" className="pointer-events-none absolute -z-10 right-[-10%] top-[-60%] h-[220%] w-[60%] bg-[radial-gradient(closest-side,rgb(123_92_255/0.22),transparent_70%)] blur-[30px]" />
+            <p className="t-h3 max-w-[26ch]" style={{ fontSize: "clamp(var(--fs-2), 2.6vw, var(--fs-4))" }}>Not sure which fits? <strong>Book a call</strong> and we&apos;ll tell you honestly.</p>
+            <Button href={bookingUrl()} event="book_call_click" size="lg" className="self-start md:self-auto">Book a call</Button>
+          </div>
         </Reveal>
       </section>
       <Faq index={1} items={faq} />

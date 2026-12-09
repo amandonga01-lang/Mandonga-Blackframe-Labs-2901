@@ -52,7 +52,7 @@ export default function QualifyForm({ configured }: { configured: boolean }) {
   return (
     <AnimatePresence mode="wait">
       {handoff ? (
-        <motion.div key="handoff" role="status" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease: EASE }} className="py-12">
+        <motion.div key="handoff" role="status" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease: EASE }} className="py-6 md:py-10">
           <motion.span className="block h-px bg-signal-fill origin-left" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1.4, ease: EASE }} />
           <p className="t-h2 mt-10">Your brief is ready to send.</p>
           <p className="t-body mt-4">Your email app should have opened with everything filled in. Press send and we&apos;ll reply within 24 hours. Prefer WhatsApp? Same brief, one tap:</p>
@@ -62,7 +62,7 @@ export default function QualifyForm({ configured }: { configured: boolean }) {
           </div>
         </motion.div>
       ) : state.status === "ok" ? (
-        <motion.div key="ok" role="status" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease: EASE }} className="py-16">
+        <motion.div key="ok" role="status" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease: EASE }} className="py-6 md:py-10">
           <motion.span className="block h-px bg-signal-fill origin-left" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1.4, ease: EASE }} />
           <p className="t-h2 mt-10">Got it.</p>
           <p className="t-body mt-4">We'll reply within 24 hours, from a real person who edits.</p>
@@ -109,7 +109,7 @@ export default function QualifyForm({ configured }: { configured: boolean }) {
 
           <div className="sm:col-span-2 flex flex-col gap-2">
             <label htmlFor="details" className="t-mono text-text-3">Project details</label>
-            <textarea id="details" name="details" rows={5} defaultValue={v.details} placeholder="What you're making, how often, and any deadline." className="rounded-md border border-muted bg-transparent px-5 py-4 text-[length:var(--fs-0)] outline-none transition-colors focus:border-text" />
+            <textarea id="details" name="details" rows={5} defaultValue={v.details} placeholder="What you're making, how often, and any deadline." className="rounded-md border border-white/15 bg-ink/60 px-5 py-4 text-[length:var(--fs-0)] outline-none transition-colors duration-500 placeholder:text-white/40 hover:border-white/30 focus:border-signal-text" />
           </div>
           <Field name="source" label="How did you hear about us?" className="sm:col-span-2" defaultValue={v.source} />
 
@@ -138,7 +138,7 @@ function Field({ name, label, className = "", ...rest }: { name: string; label: 
   return (
     <div className={`flex flex-col gap-2 ${className}`}>
       <label htmlFor={name} className="t-mono text-text-3">{label}{rest.required && <span className="text-signal-text"> *</span>}</label>
-      <input id={name} name={name} {...rest} className="h-14 rounded-md border border-muted bg-transparent px-5 text-[length:var(--fs-0)] outline-none transition-colors focus:border-text" />
+      <input id={name} name={name} {...rest} className="h-14 rounded-md border border-white/15 bg-ink/60 px-5 text-[length:var(--fs-0)] outline-none transition-colors duration-500 placeholder:text-white/40 hover:border-white/30 focus:border-signal-text" />
     </div>
   );
 }

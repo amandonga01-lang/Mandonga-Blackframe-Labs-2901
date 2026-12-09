@@ -11,22 +11,40 @@ export const metadata: Metadata = { title: "Process", description: "Discovery ca
 export default function ProcessPage() {
   return (
     <>
-      <PageHead label="Process" lines={["Five steps.", "**No surprises.**"]} intro="The same process for a single launch film or a weekly retainer. You always know what's next and when." />
+      <PageHead
+        label="Process"
+        lines={["Five steps.", "**No surprises.**"]}
+        intro="The same process for a single launch film or a weekly retainer. You always know what's next and when."
+        chips={[
+          { label: "Steps", value: String(process.length) },
+          { label: "First cut", value: "24–48 h" },
+          { label: "Revisions", value: "Same day" },
+        ]}
+      />
       <section className="wrap pb-[var(--section-y)]">
-        <ol className="border-t border-muted/70">
+        <ol className="flex flex-col gap-3">
           {process.map((p, i) => (
-            <li key={p.title} className="border-b border-muted/70">
-              <Reveal className="grid-12 gap-y-6 py-12 md:py-16">
-                <p className="t-mono text-text-3 col-span-12 md:col-span-1">{String(i + 1).padStart(2, "0")}</p>
-                <div className="col-span-12 md:col-span-5">
-                  <h2 className="t-h2">{p.title}</h2>
-                  <p className="t-mono text-signal-text mt-4">{p.time}</p>
-                </div>
-                <div className="col-span-12 md:col-start-8 md:col-span-5 flex flex-col gap-6">
-                  <p className="t-body">{p.body}</p>
-                  <dl className="grid grid-cols-2 gap-[var(--gutter)] text-[length:var(--fs-0)]">
-                    <div><dt className="t-mono text-text-3">You</dt><dd className="mt-2 text-text-2">{p.you}</dd></div>
-                    <div><dt className="t-mono text-text-3">We</dt><dd className="mt-2">{p.we}</dd></div>
+            <li key={p.title} className="relative">
+              <Reveal>
+                <div className={`card-dash grid-12 gap-y-6 p-6 md:p-10 ${i === 2 ? "is-on" : ""}`}>
+                  <div className="col-span-12 md:col-span-1 flex items-baseline justify-between md:block">
+                    <span className="font-display text-[length:var(--fs-6)] leading-none text-text-3">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="t-mono rounded-full border border-signal/50 px-3 py-1 text-signal-text md:hidden">{p.time}</span>
+                  </div>
+                  <div className="col-span-12 md:col-start-3 md:col-span-4">
+                    <h2 className="t-h2">{p.title}</h2>
+                    <span className="t-mono mt-5 hidden w-fit rounded-full border border-signal/50 px-3 py-1 text-signal-text md:inline-block">{p.time}</span>
+                    <p className="t-body mt-5">{p.body}</p>
+                  </div>
+                  <dl className="col-span-12 md:col-start-8 md:col-span-5 grid gap-3 sm:grid-cols-2 self-end">
+                    <div className="rounded-md border border-white/10 bg-white/[0.03] p-4">
+                      <dt className="t-mono text-text-3">You</dt>
+                      <dd className="mt-2 text-[length:var(--fs-0)] leading-[1.5] text-text-2">{p.you}</dd>
+                    </div>
+                    <div className="rounded-md border border-signal/40 bg-signal/[0.08] p-4">
+                      <dt className="t-mono text-signal-text">We</dt>
+                      <dd className="mt-2 text-[length:var(--fs-0)] leading-[1.5]">{p.we}</dd>
+                    </div>
                   </dl>
                 </div>
               </Reveal>

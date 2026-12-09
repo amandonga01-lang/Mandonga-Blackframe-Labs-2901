@@ -6,6 +6,7 @@ import { site, whatsappLink } from "@/content/site";
 import LocalTime from "./LocalTime";
 import Mark from "../brand/Mark";
 import Sparkle from "../brand/Sparkle";
+import Wordmark3D from "../brand/Wordmark3D";
 import { publishedCaseStudies } from "@/content/case-studies";
 
 export default function Footer() {
@@ -47,9 +48,9 @@ export default function Footer() {
           ))}
         </FooterCol>
       </div>
-      {/* Oversized outline wordmark, cropped by the page edge. */}
-      <div aria-hidden="true" className="select-none overflow-hidden">
-        <p className="t-outline font-wordmark font-[900] uppercase leading-[0.78] tracking-[-0.03em] text-center text-[11.2vw] translate-y-[10%] whitespace-nowrap">Blackframe</p>
+      {/* The brand moment: extruded 3D BLACKFRAME (CSS extrusion on phones). Decorative; the Logo above names the brand. */}
+      <div className="wrap">
+        <Wordmark3D />
       </div>
       <div className="wrap flex flex-wrap items-center justify-between gap-4 border-t border-line py-6 t-mono text-text-3">
         <span>© {new Date().getFullYear()} {site.legalName}</span>

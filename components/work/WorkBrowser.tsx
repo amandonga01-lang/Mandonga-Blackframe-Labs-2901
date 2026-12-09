@@ -25,7 +25,9 @@ export default function WorkBrowser({ only }: { only?: FilterId }) {
   const format = ((params.get("format") as FormatId) ?? "all") as FormatId;
   const v = params.get("v");
 
-  const items = useMemo(() => portfolio.filter((p) => matches(p, FILTERS.some((f) => f.id === filter) ? filter : "all", format)), [filter, format]);
+  // `only` (e.g. "more" on /services/more) is trusted as-is; URL filters must be one of the chips.
+  const active: FilterId = only ?? (FILTERS.some((f) => f.id === filter) ? filter : "all");
+  const items = useMemo(() => portfolio.filter((p) => matches(p, active, format)), [active, format]);
   const rows = useMemo(() => toRows(items), [items]);
   const openIndex = v ? items.findIndex((p) => p.slug === v) : -1;
 
@@ -83,7 +85,7 @@ export default function WorkBrowser({ only }: { only?: FilterId }) {
 
       {showEpisodes && (
         <section aria-label="Full episodes" className="mt-16">
-          <h2 className="t-mono text-text-3">Full episodes</h2>
+          <h2 className="t-mono flex items-center gap-2.5 text-text-2"><span aria-hidden="true" className="rec" />Full episodes <span className="text-text-3 tabular-nums">{episodes.length}</span></h2>
           <div className="mt-6 grid gap-[var(--gutter)] md:grid-cols-2">
             {episodes.map((ep, i) => <YouTubeEmbed key={ep.youtubeId} ep={ep} priority={i === 0} />)}
           </div>
@@ -115,7 +117,21 @@ export default function WorkBrowser({ only }: { only?: FilterId }) {
               </motion.div>
             ))}
           </AnimatePresence>
-          {items.length === 0 && <p className="t-body">Nothing in this combination yet. Try another filter.</p>}
+          {items.length === 0 && (
+            <div className="card-dash flex flex-col items-start gap-6 p-6 md:p-10">
+              <p className="t-h3">Nothing here <strong>yet.</strong></p>
+              <p className="t-body -mt-3">Nothing in this combination yet. Try another filter.</p>
+              {!only && (
+                <button
+                  type="button"
+                  onClick={() => { setParam("filter", null); setParam("format", null); }}
+                  className="t-mono rounded-full border border-white/25 px-4 py-2.5 text-text-2 transition-colors duration-500 hover:border-text hover:text-text"
+                >
+                  Show all work
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </LayoutGroup>
 
