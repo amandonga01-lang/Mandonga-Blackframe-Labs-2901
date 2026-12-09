@@ -13,8 +13,10 @@ import Horizon from "./Horizon";
  * under the bottom, the photon rings, Doppler beaming (the approaching side burns brighter
  * and whiter), and the hole's shadow.
  *
- * Performance: rendered below native resolution and capped at 30 fps, paused off-screen or
- * when the tab is hidden, one still frame for reduced motion. three.js loads after first paint;
+ * Performance: rendered below native resolution (and the drawing buffer capped at ~1.2 megapixels),
+ * capped at 30 fps, paused off-screen or when the tab is hidden, one still frame for reduced motion.
+ * If frames stay slow, quality steps down once at a time (ray steps 300 -> 220 -> 160, then resolution
+ * x0.8) without recompiling the shader, and never steps back up. three.js loads after first paint;
  * the CSS <Horizon /> is the instant first frame and the no-WebGL fallback.
  */
 const FRAG = /* glsl */ `
@@ -25,8 +27,9 @@ uniform vec2 uMouse;
 uniform float uTilt;
 uniform float uPitch;  // camera height above the disk plane (radians)
 uniform float uDist;   // camera distance (horizon radius = 1)
+uniform float uSteps;  // ray-march budget, <= MAX_STEPS; lowered at runtime on slow devices
 
-#define STEPS __STEPS__
+#define MAX_STEPS 300
 #define DISK_IN 2.6
 #define DISK_OUT 12.0
 
@@ -117,7 +120,8 @@ void main(){
   vec4 acc = vec4(0.0);
   float minR = 1e3;
   bool captured = false;
-  for (int i = 0; i < STEPS; i++) {
+  for (int i = 0; i < MAX_STEPS; i++) {
+    if (float(i) >= uSteps) break;                       // constant loop bound, uniform early-out (GLSL ES 1.0)
     float r = length(pos);
     float rxz = length(pos.xz);
     float dt = clamp(0.06 * r, 0.025, 2.0);
@@ -203,7 +207,8 @@ export default function BlackHole({ className = "", tilt = -0.13, camera }: { cl
       }
       // Below native resolution: the image is soft light, so it scales up cleanly.
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      renderer.setPixelRatio(fine ? Math.max(1, dpr * 0.75) : Math.max(0.8, dpr * 0.55));
+      let ratio = fine ? Math.max(1, dpr * 0.75) : Math.max(0.8, dpr * 0.55); // lowered by the adaptive step below
+      const MAX_PIXELS = 1.2e6;
       const scene = new THREE.Scene();
       const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
       const uniforms = {
@@ -213,10 +218,11 @@ export default function BlackHole({ className = "", tilt = -0.13, camera }: { cl
         uTilt: { value: tilt },
         uPitch: { value: 0.16 },
         uDist: { value: 42 },
+        uSteps: { value: fine ? 300 : 200 },
       };
       const material = new THREE.ShaderMaterial({
         vertexShader: VERT,
-        fragmentShader: FRAG.replace("__STEPS__", fine ? "300" : "200"),
+        fragmentShader: FRAG,
         uniforms,
         depthTest: false,
         depthWrite: false,
@@ -226,6 +232,9 @@ export default function BlackHole({ className = "", tilt = -0.13, camera }: { cl
 
       const size = () => {
         const r = c.getBoundingClientRect();
+        // Cap the drawing buffer at ~1.2 MP: a big canvas pays per pixel, and most of a hero's edge is masked anyway.
+        const cap = r.width * r.height > 0 ? Math.sqrt(MAX_PIXELS / (r.width * r.height)) : ratio;
+        renderer.setPixelRatio(Math.max(0.5, Math.min(ratio, cap)));
         renderer.setSize(r.width, r.height, false);
         renderer.getDrawingBufferSize(uniforms.uRes.value);
       };
@@ -247,14 +256,36 @@ export default function BlackHole({ className = "", tilt = -0.13, camera }: { cl
         if (first) { first = false; setLive(true); }
       };
 
+      // Adaptive quality: an EMA of rAF intervals. If it stays above ~24 ms (the page can't hold 40+ fps while we
+      // draw) for 20 frames, drop one quality level. Steps only go down, so it never oscillates.
+      const STEP_LEVELS = [300, 220, 160];
+      let ema = 0, slow = 0, prevTick = 0, warm = 0;
+      const degrade = () => {
+        const next = STEP_LEVELS.find((s) => s < uniforms.uSteps.value);
+        if (next) uniforms.uSteps.value = next;
+        else if (ratio > 0.5) { ratio = Math.max(0.5, ratio * 0.8); size(); }
+        else return false;
+        return true;
+      };
+      let canDegrade = true;
+      const watch = (now: number) => {
+        const dt = now - prevTick;
+        prevTick = now;
+        if (!canDegrade || warm++ < 3) return; // the first ticks after (re)starting include compile / tab-switch gaps
+        ema = ema ? ema + (dt - ema) * 0.15 : dt;
+        slow = ema > 24 ? slow + 1 : 0;
+        if (slow >= 20) { canDegrade = degrade(); slow = 0; ema = 0; warm = 0; }
+      };
+
       let raf = 0, running = false, last = 0, visible = false;
       const loop = (now: number) => {
         raf = requestAnimationFrame(loop);
+        watch(now);
         if (now - last < 1000 / 30) return; // 30 fps is plenty for slow gas
         last = now;
         draw(now);
       };
-      const start = () => { if (!running && !still && !document.hidden && visible) { running = true; raf = requestAnimationFrame(loop); } };
+      const start = () => { if (!running && !still && !document.hidden && visible) { running = true; warm = 0; ema = 0; slow = 0; raf = requestAnimationFrame(loop); } };
       const stop = () => { running = false; cancelAnimationFrame(raf); };
       const ro = new ResizeObserver(() => { size(); draw(performance.now()); }); // redraw now: resizing clears the canvas
       ro.observe(c);

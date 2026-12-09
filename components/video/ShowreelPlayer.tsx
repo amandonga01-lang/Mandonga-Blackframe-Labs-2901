@@ -17,19 +17,9 @@ export default function ShowreelPlayer({ id = "showreel" }: { id?: string }) {
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(!showreel.hasSound);
   const [t, setT] = useState(0);
-  const [dur, setDur] = useState("");
-
-  // Read the real length from the file instead of hard-coding it.
-  useEffect(() => {
-    const v = document.createElement("video");
-    v.preload = "metadata";
-    v.src = showreel.fullSrc;
-    v.onloadedmetadata = () => {
-      const s = Math.round(v.duration);
-      if (Number.isFinite(s)) setDur(`${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`);
-      v.removeAttribute("src");
-    };
-  }, []);
+  // Length comes from content (e.g. duration: "01:12"), not from probing the file: a metadata probe of the
+  // full reel cost a multi-megabyte download on every page load. No duration in content = none shown.
+  const dur = (showreel as { duration?: string }).duration ?? "";
 
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.3 });
@@ -60,7 +50,7 @@ export default function ShowreelPlayer({ id = "showreel" }: { id?: string }) {
     <div ref={wrap} id={id} data-tilt="3" className="relative overflow-hidden rounded-xl bg-surface aspect-video scroll-mt-28">
       {!full ? (
         <button type="button" onClick={start} data-cursor="play" className="group absolute inset-0">
-          <Image src={showreel.poster} alt="" fill sizes="100vw" className="object-cover" />
+          <Image src={showreel.poster} alt="" fill sizes="100vw" loading="eager" fetchPriority="high" className="object-cover" />
           <VideoPlayer src={showreel.previewSrc} mode="preview" active={inView} className="absolute inset-0 h-full w-full" />
           <span className="absolute left-5 bottom-5 md:left-8 md:bottom-8 flex items-center gap-3 rounded-full bg-ink/70 backdrop-blur px-4 py-2.5 t-mono text-text transition-colors duration-500 group-hover:bg-signal-fill group-hover:text-white">
             ▶ Play showreel{dur ? ` · ${dur}` : ""}
