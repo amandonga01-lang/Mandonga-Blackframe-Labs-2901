@@ -32,8 +32,10 @@ export const site = {
   /** Hero copy. */
   hero: {
     label: "Video editing studio",
-    /** Headline lines. Wrap words in **double stars** for Bold. */
-    lines: ["We edit videos", "**people actually finish**", "watching."],
+    /** Small pill above the headline (the "What's new" chip). */
+    chip: "Now booking: first cuts in 24 hours",
+    /** Headline lines, set in caps. Wrap the leading words in **double stars** to colour them violet. */
+    lines: ["**We edit videos** people", "actually finish watching."],
     headline: "We edit videos people actually finish watching.",
     sub: "For **founders, SaaS teams, creators, podcasters** and brands running **Meta ads**. First cuts in **24 to 48 hours**, finished by experienced editors.",
   },

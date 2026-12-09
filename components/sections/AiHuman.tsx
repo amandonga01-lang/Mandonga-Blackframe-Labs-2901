@@ -14,13 +14,13 @@ export default function AiHuman({ index }: { index: number }) {
           <Reveal>
             <p className="t-body"><Rich text={aiHuman.intro} /></p>
           </Reveal>
-          <div className="grid grid-cols-2 gap-[var(--gutter)]">
-            <Reveal>
-              <h3 className="t-mono text-text-3">AI</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Reveal className="card-dash p-5 md:p-6">
+              <h3 className="t-mono text-text-3">01 · AI</h3>
               <ul className="mt-4 flex flex-col gap-3 text-text-2 text-[length:var(--fs-0)]">{aiHuman.ai.map((a) => <li key={a} className="border-t border-muted/60 pt-3">{a}</li>)}</ul>
             </Reveal>
-            <Reveal delay={0.1}>
-              <h3 className="t-mono text-text">Editor</h3>
+            <Reveal delay={0.1} className="card-dash is-on p-5 md:p-6">
+              <h3 className="t-mono text-text">02 · Editor</h3>
               <ul className="mt-4 flex flex-col gap-3 text-[length:var(--fs-0)]">{aiHuman.editor.map((a) => <li key={a} className="border-t border-text/40 pt-3">{a}</li>)}</ul>
             </Reveal>
           </div>

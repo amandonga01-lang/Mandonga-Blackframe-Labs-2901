@@ -28,7 +28,7 @@ export default function Stat({ value, suffix, label }: { value: string; suffix?:
 
   return (
     <div ref={ref}>
-      <p className="font-display font-light text-[length:clamp(var(--fs-4),4.4vw,var(--fs-6))] leading-none tracking-[-0.03em] tabular-nums">
+      <p className="t-stat tabular-nums">
         {n}
         <span className="text-text-3">{suffix}</span>
       </p>

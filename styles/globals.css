@@ -34,16 +34,19 @@
   --fs-4: 41.89px; /* 16 x phi^2 */
   --fs-5: 53.29px; /* 16 x phi^2.5 */
   --fs-6: 67.77px; /* 16 x phi^3 */
+  --fs-7: 86.24px; /* 16 x phi^3.5  condensed caps read small, so headlines climb higher */
+  --fs-8: 109.7px; /* 16 x phi^4 */
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --section-y: clamp(80px, 11vw, 180px);
   --gutter: clamp(16px, 2vw, 32px);
   --margin: clamp(16px, 4vw, 64px);
 
-  --font-display: var(--font-geist), "Helvetica Neue", Arial, sans-serif;
-  --font-text: var(--font-geist), "Helvetica Neue", Arial, sans-serif;
-  --font-label: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
-  --font-accent: var(--font-serif), "Times New Roman", serif;
+  /* Typography from fourhorsemenmedia.com: condensed gothic caps + Instrument Sans. */
+  --font-display: var(--font-gothic), "Champion Gothic", "Arial Narrow", sans-serif;
+  --font-text: var(--font-sans-text), "Helvetica Neue", Arial, sans-serif;
+  --font-label: var(--font-text);
+  --font-accent: var(--font-display);
   /* Wordmark only: Sugo Pro Display when the Adobe kit is set, else Archivo Expanded. */
   --font-wordmark: "sugo-pro-display", var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
 }
@@ -99,44 +102,42 @@ body {
   border-radius: 4px;
 }
 
-/* ─── Type: quiet and editorial. Mixed-case Geist headlines, tight tracking, one weight (500).
-   Wrap a phrase in **double stars** and it turns to Instrument Serif italic: the only accent. ── */
+/* ─── Type (from fourhorsemenmedia.com) ─────────────────────────────────────
+   Headlines: tall condensed gothic in caps, line-height 1, tight tracking, one weight.
+   Wrap the leading words in **double stars** to colour them violet (their accent rule).
+   Text: Instrument Sans. Labels are sentence case, never mono caps. Sizes stay on the golden-ratio scale. */
 .t-hero,
 .t-h1,
 .t-h2,
 .t-h3 {
   font-family: var(--font-display);
-  font-weight: 500;
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 1;
+  letter-spacing: -0.01em;
   color: var(--text);
   text-wrap: balance;
-  font-feature-settings: "ss01", "cv11";
 }
-/* Phone sizes sit two steps (x phi) below desktop and grow fluidly between. */
-.t-hero { font-size: clamp(var(--fs-4), 4.7vw, var(--fs-6)); line-height: 1; letter-spacing: -0.045em; }
-.t-h1 { font-size: clamp(var(--fs-3), 3.7vw, var(--fs-5)); line-height: 1.04; letter-spacing: -0.04em; }
-.t-h2 { font-size: clamp(var(--fs-2), 2.9vw, var(--fs-4)); line-height: 1.1; letter-spacing: -0.035em; }
-.t-h3 { font-size: var(--fs-1); line-height: 1.272; letter-spacing: -0.015em; }
-.t-hero strong, .t-h1 strong, .t-h2 strong, .t-h3 strong {
-  font-family: var(--font-accent);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.015em;
-  font-size: 1.08em; /* the serif runs small next to Geist */
-  line-height: 0.9;
-  color: var(--text);
-}
-.t-body { max-width: 60ch; color: var(--text-2); font-size: var(--fs-0); line-height: var(--phi); letter-spacing: -0.005em; }
-.t-lead { font-size: var(--fs-1); line-height: 1.5; letter-spacing: -0.012em; }
+.t-hero { font-size: clamp(var(--fs-5), 8vw, var(--fs-8)); line-height: 0.95; }
+.t-h1 { font-size: clamp(var(--fs-4), 5.6vw, var(--fs-7)); }
+.t-h2 { font-size: clamp(var(--fs-3), 4vw, var(--fs-6)); }
+.t-h3 { font-size: var(--fs-2); letter-spacing: 0; }
+.t-hero strong, .t-h1 strong, .t-h2 strong, .t-h3 strong { font-weight: inherit; color: var(--signal-text); }
+.t-body { max-width: 60ch; color: var(--text-2); font-size: var(--fs-0); line-height: 1.55; }
+@media (min-width: 768px) { .t-body { font-size: 18px; } }
+.t-lead { font-size: var(--fs-1); font-weight: 500; line-height: 1.45; letter-spacing: -0.01em; }
 .t-body strong { color: var(--text); font-weight: 500; }
-/* Labels: small, quiet sentence case in Geist. No caps, no tracking, no mono. Class name kept for every component. */
+/* Labels: Instrument Sans 500 in sentence case (class name kept for every component). */
 .t-mono {
   font-family: var(--font-text);
   font-size: var(--fs--1);
-  font-weight: 400;
-  letter-spacing: -0.005em;
+  font-weight: 500;
+  letter-spacing: 0;
   line-height: 1.45;
   font-variant-numeric: tabular-nums;
 }
+/* Big Apple-style numbers in the display face. */
+.t-stat { font-family: var(--font-display); font-size: clamp(var(--fs-5), 6vw, var(--fs-7)); line-height: 0.9; text-transform: uppercase; }
 
 /* ─── Layout helpers ───────────────────────────────────────────────────────── */
 .wrap {
@@ -287,6 +288,63 @@ html.lenis, html.lenis body { height: auto; }
 /* Outline wordmark used as a large brand moment in the footer. */
 .t-outline { color: transparent; -webkit-text-stroke: 1px rgb(255 255 255 / 0.22); }
 
-/* Display accents (stats, names, prices, quotes): Geist with editorial tracking. */
-.font-display { letter-spacing: -0.03em; }
+/* Display accents (stats, prices): the condensed gothic, always caps. */
+.font-display { text-transform: uppercase; letter-spacing: -0.005em; font-weight: 400; }
 .font-wordmark { font-family: var(--font-wordmark); font-stretch: 125%; }
+
+/* ─── Soft Galaxy touches ─────────────────────────────────────────────────────
+   Dashed card with a clipped bottom-right corner; ::after draws the diagonal. Hover, focus or .is-on turns it solid. */
+.card-dash {
+  position: relative;
+  --cut: 18px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.025), transparent);
+  transition: background 0.5s var(--ease);
+}
+.card-dash::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 1px dashed rgb(255 255 255 / 0.22);
+  clip-path: inherit;
+  transition: border-color 0.5s var(--ease);
+}
+.card-dash::after {
+  /* The diagonal of the cut corner, from (right, bottom - cut) down-left to (right - cut, bottom). */
+  content: "";
+  position: absolute;
+  right: 0;
+  top: calc(100% - var(--cut));
+  width: calc(var(--cut) * 1.4142);
+  height: 1px;
+  background: rgb(255 255 255 / 0.3);
+  transform-origin: right center;
+  rotate: -45deg;
+  pointer-events: none;
+}
+.card-dash:hover, .card-dash:focus-within, .card-dash.is-on { background: linear-gradient(180deg, rgb(123 92 255 / 0.08), transparent); }
+.card-dash:hover::before, .card-dash:focus-within::before, .card-dash.is-on::before { border-style: solid; border-color: rgb(255 255 255 / 0.7); }
+
+/* Fine page grid behind everything (12 columns on desktop, 4 on phones), matching .wrap. */
+.page-grid {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.page-grid > div {
+  height: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: var(--margin);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.page-grid span { border-left: 1px solid rgb(255 255 255 / 0.035); }
+.page-grid span:last-child { border-right: 1px solid rgb(255 255 255 / 0.035); }
+.page-grid span:nth-child(n + 5) { display: none; }
+@media (min-width: 1024px) {
+  .page-grid > div { grid-template-columns: repeat(6, 1fr); }
+  .page-grid span:nth-child(n + 5) { display: block; }
+}

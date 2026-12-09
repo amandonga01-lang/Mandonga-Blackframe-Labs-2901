@@ -126,7 +126,7 @@ function Inner({ items, index, onIndex, onClose }: { items: PortfolioItem[]; ind
               {item.results.map((r) => (
                 <div key={r.label}>
                   <dt className="t-mono text-text-3">{r.label}</dt>
-                  <dd className="font-display text-[length:var(--fs-3)] font-light leading-none mt-1">{r.value}</dd>
+                  <dd className="font-display text-[length:var(--fs-4)] leading-none mt-1">{r.value}</dd>
                 </div>
               ))}
             </dl>

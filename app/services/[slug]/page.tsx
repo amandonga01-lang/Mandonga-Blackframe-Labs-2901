@@ -97,7 +97,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           </Reveal>
           <Reveal delay={0.1} className="rounded-xl border border-muted bg-surface p-8 flex flex-col">
             <p className="t-mono text-text-3">Price</p>
-            <p className="mt-6 font-display font-light text-[length:clamp(var(--fs-2),2.6vw,var(--fs-4))] leading-none tracking-[-0.025em]">{s.priceFrom || "Custom quote"}</p>
+            <p className="mt-6 font-display text-[length:clamp(var(--fs-4),4vw,var(--fs-6))] leading-none">{s.priceFrom || "Custom quote"}</p>
             <p className="t-body mt-4 text-[length:var(--fs-0)]">{s.priceFrom ? "Final price depends on volume and length." : "Quoted after a 15-minute call and a look at the footage, before any work starts."}</p>
             <Link href="/pricing" className="t-mono text-text-2 hover:text-text mt-auto pt-8">How pricing works →</Link>
           </Reveal>

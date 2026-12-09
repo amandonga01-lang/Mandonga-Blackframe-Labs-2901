@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Archivo, Instrument_Sans, League_Gothic } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "@/styles/globals.css";
 import Nav from "@/components/layout/Nav";
@@ -7,15 +7,16 @@ import Footer from "@/components/layout/Footer";
 import SmoothScroll from "@/components/layout/SmoothScroll";
 import Cursor from "@/components/layout/Cursor";
 import Grain from "@/components/layout/Grain";
+import PageGrid from "@/components/layout/PageGrid";
 import HashRedirect from "@/components/layout/HashRedirect";
 import { site } from "@/content/site";
 import { JsonLd, organizationLd } from "@/lib/seo";
 
-// Editorial system: Geist for headlines and text, Instrument Serif italic for the one emphasised phrase,
-// Geist Mono for labels. Archivo Expanded is kept only for the BLACKFRAME wordmark.
-const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
-const geistMono = Geist_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-geist-mono", display: "swap" });
-const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["italic"], variable: "--font-serif", display: "swap" });
+// Type system from fourhorsemenmedia.com: a tall condensed gothic in caps for headlines (they use Champion
+// Gothic; League Gothic is the free look-alike from the same Alternate Gothic lineage) and Instrument Sans for
+// everything else. Archivo Expanded is kept only for the BLACKFRAME wordmark.
+const gothic = League_Gothic({ subsets: ["latin"], variable: "--font-gothic", display: "swap" });
+const sans = Instrument_Sans({ subsets: ["latin"], axes: ["wdth"], variable: "--font-sans-text", display: "swap" });
 const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
 
 export const metadata: Metadata = {
@@ -32,7 +33,7 @@ const adobeKit = process.env.NEXT_PUBLIC_ADOBE_FONTS_KIT;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${serif.variable} ${archivo.variable}`}>
+    <html lang="en" className={`${gothic.variable} ${sans.variable} ${archivo.variable}`}>
       <head>
         {adobeKit && (
           <>
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] rounded-full bg-signal-fill px-4 py-2 text-white">
           Skip to content
         </a>
+        <PageGrid />
         <HashRedirect />
         <SmoothScroll />
         <Nav />

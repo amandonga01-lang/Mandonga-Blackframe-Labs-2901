@@ -56,7 +56,7 @@ export default function VideoCard({ item, onOpen, sizes = "(max-width: 768px) 50
         </span>
         {showResult && result && (
           <span className="text-right shrink-0">
-            <span className="block font-display text-[length:var(--fs-1)] leading-none">{result.value}</span>
+            <span className="block font-display text-[length:var(--fs-2)] leading-none">{result.value}</span>
             <span className="t-mono text-text-3">{result.label}</span>
           </span>
         )}

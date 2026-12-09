@@ -24,7 +24,7 @@ export default function PricingPage() {
               <div className={`relative flex h-full flex-col rounded-xl border p-8 md:p-10 ${"border-muted"}`}>
                                 <h2 className="t-h3">{p.name}</h2>
                 <p className="t-body mt-2 text-[length:var(--fs-0)]">{p.for}</p>
-                <p className="mt-10 font-display font-light text-[length:clamp(var(--fs-2),2.8vw,var(--fs-4))] leading-none tracking-[-0.025em]">
+                <p className="mt-10 font-display text-[length:clamp(var(--fs-4),4vw,var(--fs-6))] leading-none">
                   {p.price ? <>from {p.price}<span className="text-[length:var(--fs-0)] text-text-3"> {p.per}</span></> : "Custom quote"}
                 </p>
                 <ul className="mt-10 flex flex-col">

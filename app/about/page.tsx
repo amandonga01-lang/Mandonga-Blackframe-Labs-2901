@@ -21,7 +21,7 @@ export default function AboutPage() {
       <section className="wrap pb-[var(--section-y)]">
         <div className="grid-12 gap-y-10">
           <Reveal className="col-span-12 md:col-span-6">
-            <p className="font-display font-light text-[length:clamp(var(--fs-1),1.8vw,var(--fs-2))] leading-[1.3] tracking-[-0.02em]">
+            <p className="font-medium text-[length:clamp(var(--fs-1),1.8vw,var(--fs-2))] leading-[1.35] tracking-[-0.01em]">
               The name comes from the edit bay. A black frame is the empty frame between two shots: the exact place a cut happens. That decision is the job.
             </p>
           </Reveal>
@@ -52,7 +52,7 @@ export default function AboutPage() {
           <ul className="mt-14 border-t border-muted/70">
             {site.team.map((p) => (
               <li key={p.name} className="grid grid-cols-12 gap-x-[var(--gutter)] border-b border-muted/70 py-5 items-baseline">
-                <span className="col-span-12 md:col-span-5 font-display text-[length:clamp(var(--fs-1),1.8vw,var(--fs-2))] font-light tracking-[-0.02em]">{p.name}</span>
+                <span className="col-span-12 md:col-span-5 font-display text-[length:clamp(var(--fs-2),2.6vw,var(--fs-4))] leading-none">{p.name}</span>
                 <span className="t-mono col-span-12 md:col-span-7 text-text-3">{p.role}</span>
               </li>
             ))}

@@ -45,21 +45,21 @@ export default function ServicesList({ index, head = true }: { index: number; he
   return (
     <section className="wrap section">
       {head && <SectionHead index={index} label="Services" lines={["What we edit."]} />}
-      <ol className={`${head ? "mt-14 md:mt-20" : ""} border-t border-muted/70`} onMouseLeave={() => setHover(null)}>
+      <ol className={`${head ? "mt-14 md:mt-20" : ""} grid gap-3`} onMouseLeave={() => setHover(null)}>
         {services.map((s, i) => {
           const on = hover === i;
           return (
             <li
               key={s.slug}
-              className="border-b border-muted/70"
+              className={`card-dash ${on ? "is-on" : ""}`}
               onMouseEnter={(e) => {
                 target.current = { x: e.clientX, y: e.clientY };
                 setHover(i);
               }}
             >
-              <Link href={`/services/${s.slug}`} className="group grid grid-cols-12 items-center gap-x-[var(--gutter)] gap-y-2 py-6 md:py-8">
+              <Link href={`/services/${s.slug}`} className="group grid grid-cols-12 items-center gap-x-[var(--gutter)] gap-y-2 px-5 md:px-8 py-6 md:py-8">
                 <span className="t-mono col-span-2 md:col-span-1 text-text-3">{s.number}</span>
-                <span className={`col-span-10 md:col-span-5 font-display font-light text-[length:clamp(var(--fs-2),2.6vw,var(--fs-4))] leading-[1.1] tracking-[-0.02em] transition-[color,transform] duration-700 ease-studio ${on ? "translate-x-2 text-text" : "text-text-2"}`}>
+                <span className={`col-span-10 md:col-span-5 font-display text-[length:clamp(var(--fs-3),3.6vw,var(--fs-6))] leading-none transition-[color,transform] duration-700 ease-studio ${on ? "translate-x-2 text-text" : "text-text-2"}`}>
                   {s.title}
                 </span>
                 {/* Tags and summary share one cell, so hovering never re-flows the list. */}

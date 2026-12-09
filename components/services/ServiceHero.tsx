@@ -4,6 +4,7 @@ import RevealLines from "../type/RevealLines";
 import Button from "../ui/Button";
 import VideoPlayer from "../video/VideoPlayer";
 import MediaReveal from "../ui/MediaReveal";
+import StatChips from "../ui/StatChip";
 import type { Service } from "@/content/services";
 import { bySlug } from "@/content/portfolio";
 import { bookingUrl } from "@/content/site";
@@ -17,8 +18,16 @@ export default function ServiceHero({ s }: { s: Service }) {
         <div className={vertical ? "col-span-12 md:col-span-7" : "col-span-12 md:col-span-6"}>
           <TimecodeLabel index={0}>{`Service ${s.number}`}</TimecodeLabel>
           <RevealLines as="h1" immediate className="t-h1 mt-6" lines={[s.title]} />
-          <p className="mt-6 font-display font-light text-[length:clamp(var(--fs-1),1.8vw,var(--fs-2))] leading-[1.25] tracking-[-0.02em] text-text-2 max-w-[22ch]">{s.promise}</p>
-          <div className="mt-10 flex flex-wrap gap-3">
+          <p className="mt-6 font-medium text-[length:clamp(var(--fs-1),1.8vw,var(--fs-2))] leading-[1.3] tracking-[-0.01em] text-text-2 max-w-[22ch]">{s.promise}</p>
+          <StatChips
+            className="mt-8"
+            items={[
+              { label: "First cut", value: /24/.test(s.turnaround) ? "24–48 h" : "Agreed date" },
+              { label: "Deliverables", value: String(s.deliverables.length) },
+              { label: "Price", value: s.priceFrom ? s.priceFrom.replace(/^from\s*/i, "From ") : "Quote" },
+            ]}
+          />
+          <div className="mt-8 flex flex-wrap gap-3">
             <Button href={bookingUrl()} event="book_call_click" size="lg">Book a call</Button>
             <Button href="#work" variant="outline" size="lg">See the work</Button>
           </div>

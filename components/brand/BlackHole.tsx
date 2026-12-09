@@ -22,6 +22,7 @@ precision highp float;
 uniform vec2 uRes;
 uniform float uTime;
 uniform vec2 uMouse;
+uniform float uTilt;
 
 #define STEPS __STEPS__
 #define DISK_IN 2.6
@@ -43,7 +44,7 @@ mat2 rot(float a){ float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
 
 // Temperature ramp in brand colours: deep violet -> #7B5CFF -> lavender -> white-hot.
 vec3 ramp(float x){
-  vec3 c = mix(vec3(0.07, 0.02, 0.26), vec3(0.482, 0.361, 1.0), smoothstep(0.0, 0.35, x));
+  vec3 c = mix(vec3(0.10, 0.02, 0.38), vec3(0.42, 0.26, 1.0), smoothstep(0.0, 0.35, x));
   c = mix(c, vec3(0.72, 0.62, 1.0), smoothstep(0.35, 0.75, x));
   return mix(c, vec3(1.0, 0.98, 1.0), smoothstep(0.75, 1.15, x));
 }
@@ -61,10 +62,14 @@ vec4 gas(vec3 p, vec3 dir){
   // finer spirals until it shimmers and breaks up after a minute or so.
   vec2 q = rot(uTime * 0.09 + 3.2 / pow(r, 1.5)) * p.xz;
   float billow = fbm(q * 0.7 + p.y * 2.0 + 3.0);
-  // Fine concentric bands (Gargantua's signature), warped by turbulence.
-  float bands = 0.5 + 0.5 * sin(r * 6.0 + fbm(q * 0.5) * 2.0);
-  float fine = fbm(q * 2.6 + p.y * 4.0);
-  float dens = profile * vert * (0.25 + 1.2 * billow) * (0.55 + 0.8 * bands) * (0.55 + 0.9 * fine);
+  // Fiery streaks: noise stretched along the orbit (few cells around, many across), warped by the
+  // billows. Sampled twice with the angle seam in different places and blended, so there is no seam.
+  float ang = atan(q.y, q.x);
+  float rr = r * 2.6 + p.y * 3.0 + billow * 1.6;
+  float s1 = fbm(vec2(ang * 2.0, rr));
+  float s2 = fbm(vec2((ang < 0.0 ? ang + 6.2832 : ang) * 2.0 + 11.0, rr));
+  float streak = smoothstep(0.42, 0.8, mix(s1, s2, abs(ang) / 3.1416));
+  float dens = profile * vert * (0.3 + 0.9 * billow) * (0.06 + 2.2 * streak * streak);
 
   // Doppler beaming: gas orbits counter-clockwise at ~ sqrt(1 / 2(r-1)).
   vec3 u = normalize(vec3(-p.z, 0.0, p.x));
@@ -74,8 +79,8 @@ vec4 gas(vec3 p, vec3 dir){
   float beam = clamp(g * g, 0.55, 2.8);
 
   // Hotter (whiter) toward the inner edge and on the approaching side; cooler violet in the outer flare.
-  float temp = pow(DISK_IN / r, 1.25) * (0.85 + 0.5 * g) + bands * 0.15;
-  vec3 c = ramp(temp) * dens * beam * 6.5;
+  float temp = pow(DISK_IN / r, 1.2) * (0.85 + 0.5 * g) + streak * 0.3;
+  vec3 c = ramp(temp) * dens * beam * 13.0;
   return vec4(c, dens);
 }
 
@@ -90,7 +95,7 @@ vec3 sky(vec3 d){
 
 void main(){
   vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
-  uv = rot(-0.13) * uv;                                   // the logo's tilt
+  uv = rot(uTilt) * uv;                                   // tilt of the disk on screen
 
   float yaw = 0.18 * sin(uTime * 0.025) + uMouse.x * 0.22;
   float pitch = 0.16 + uMouse.y * 0.05;                  // just above the disk plane
@@ -105,7 +110,7 @@ void main(){
   float h2 = dot(hv, hv);
 
   // Per-pixel start offset: turns step banding (wavy moire) into invisible fine grain.
-  pos += vel * 0.6 * hash(gl_FragCoord.xy);
+  pos += vel * 0.25 * hash(gl_FragCoord.xy);
 
   vec4 acc = vec4(0.0);
   float minR = 1e3;
@@ -135,15 +140,19 @@ void main(){
     if (r > dist * 1.6 && dot(pos, vel) > 0.0) break;
   }
 
+  // Anti-aliased shadow edge. A ray is captured when its impact parameter b is below 3*sqrt(3)/2; instead
+  // of the hard captured / escaped switch (stair-stepped at low resolution) the escaped light fades in over
+  // about one pixel's worth of b, so the circle's rim is smooth.
+  float b = sqrt(h2);
+  float px = dist / (2.4 * uRes.y);
+  float edge = smoothstep(2.598 - 2.0 * px, 2.598 + 2.5 * px, b);
   vec3 col = acc.rgb;
-  if (!captured) {
-    col += (1.0 - acc.a) * sky(normalize(vel));
-    // Photon ring: rays that skim the photon sphere (r = 1.5) pile up light.
-    float ring = exp(-pow(max(minR - 1.5, 0.0) * 6.0, 1.15));
-    col += (1.0 - acc.a) * vec3(0.85, 0.80, 1.0) * ring * 2.6;
-  }
+  col += (1.0 - acc.a) * sky(normalize(vel)) * edge * (captured ? 0.0 : 1.0);
+  // Photon ring: rays that skim the photon sphere (r = 1.5) pile up light. Peaks right at the rim.
+  float ring = captured ? 0.8 : exp(-pow(max(minR - 1.5, 0.0) * 6.0, 1.15));
+  col += (1.0 - acc.a) * vec3(0.85, 0.80, 1.0) * ring * 2.6 * edge;
   // Soft bloom around the shadow.
-  col += vec3(0.30, 0.20, 0.85) * 0.16 * exp(-max(minR - 1.0, 0.0) * 0.45) * (captured ? 0.0 : 1.0);
+  col += vec3(0.30, 0.20, 0.85) * 0.16 * exp(-max(minR - 1.0, 0.0) * 0.45) * edge * (captured ? 0.6 : 1.0);
 
   col = 1.0 - exp(-col * 1.55);                           // filmic tone map
 
@@ -156,7 +165,7 @@ void main(){
 
 const VERT = /* glsl */ `void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
-export default function BlackHole({ className = "" }: { className?: string }) {
+export default function BlackHole({ className = "", tilt = -0.13 }: { className?: string; tilt?: number }) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [live, setLive] = useState(false);
@@ -191,6 +200,7 @@ export default function BlackHole({ className = "" }: { className?: string }) {
         uRes: { value: new THREE.Vector2(1, 1) },
         uTime: { value: 18 },
         uMouse: { value: new THREE.Vector2(0, 0) },
+        uTilt: { value: tilt },
       };
       const material = new THREE.ShaderMaterial({
         vertexShader: VERT,
@@ -254,6 +264,7 @@ export default function BlackHole({ className = "" }: { className?: string }) {
     });
 
     return () => { disposed = true; cleanup(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- tilt is fixed per placement
   }, []);
 
   return (

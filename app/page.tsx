@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Hero from "@/components/hero/Hero";
-import Showreel from "@/components/sections/Showreel";
 import ClientMarquee from "@/components/sections/ClientMarquee";
 import SelectedWork from "@/components/sections/SelectedWork";
 import ServicesList from "@/components/sections/ServicesList";
@@ -24,7 +23,6 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <Showreel index={next()} />
       <ClientMarquee />
       <SelectedWork index={next()} />
       <ServicesList index={next()} />

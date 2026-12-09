@@ -11,7 +11,7 @@ import { NAV } from "./nav-links";
 import { bookingUrl, site } from "@/content/site";
 import { EASE } from "@/lib/motion";
 
-/** Flat brand bar: hides on scroll down, returns on scroll up, picks up a glass backing once the page moves. */
+/** Brand bar with the links in a glass pill (Reflect reference): hides on scroll down, returns on scroll up, picks up a glass backing once the page moves. */
 export default function Nav() {
   const path = usePathname();
   const [hidden, setHidden] = useState(false);
@@ -50,7 +50,7 @@ export default function Nav() {
               <RecDot /> {site.availability}
             </span>
           )}
-          <ul className="ml-auto mr-4 hidden lg:flex items-center gap-1">
+          <ul className="ml-auto mr-4 hidden lg:flex items-center gap-0.5 rounded-full border border-white/10 bg-white/[0.04] backdrop-blur-md p-1">
             {NAV.map((l) => {
               const active = path === l.href || path.startsWith(l.href + "/");
               return (
@@ -58,10 +58,9 @@ export default function Nav() {
                   <Link
                     href={l.href}
                     aria-current={active ? "page" : undefined}
-                    className={`relative px-3.5 py-2 t-mono transition-colors duration-500 ${active ? "text-text" : "text-text-2 hover:text-text"}`}
+                    className={`relative block rounded-full px-4 py-2 t-mono transition-colors duration-500 ${active ? "bg-white/10 text-text" : "text-text-2 hover:text-text"}`}
                   >
                     {l.label}
-                    {active && <span aria-hidden="true" className="absolute left-1/2 -bottom-1 h-1 w-1 -translate-x-1/2 rounded-full bg-signal" />}
                   </Link>
                 </li>
               );

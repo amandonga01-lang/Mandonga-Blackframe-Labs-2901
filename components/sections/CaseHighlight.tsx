@@ -22,7 +22,7 @@ export default function CaseHighlight({ index }: { index: number }) {
           {c.results.length > 0 && (
             <div>
               <dt className="t-mono text-text-3">Result</dt>
-              <dd className="mt-3 flex gap-8">{c.results.map((r) => <span key={r.label}><span className="block font-display text-5xl font-light">{r.value}</span><span className="t-mono text-text-3">{r.label}</span></span>)}</dd>
+              <dd className="mt-3 flex gap-8">{c.results.map((r) => <span key={r.label}><span className="block t-stat">{r.value}</span><span className="t-mono text-text-3">{r.label}</span></span>)}</dd>
             </div>
           )}
           <Link href={`/case-studies/${c.slug}`} className="t-mono text-text-2 hover:text-text">Read the case study →</Link>

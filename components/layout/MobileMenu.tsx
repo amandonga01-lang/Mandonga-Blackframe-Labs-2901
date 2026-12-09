@@ -61,7 +61,7 @@ export default function MobileMenu({ onClose }: { onClose: () => void }) {
             >
               <Link href={l.href} onClick={onClose} className="flex items-baseline gap-4 py-3">
                 <span className="t-mono text-text-3 w-6">{String(i + 1).padStart(2, "0")}</span>
-                <span className="font-display font-medium text-[length:var(--fs-3)] leading-none tracking-[-0.04em]">{l.label}</span>
+                <span className="font-display text-[length:var(--fs-5)] leading-none">{l.label}</span>
               </Link>
             </motion.li>
           ))}

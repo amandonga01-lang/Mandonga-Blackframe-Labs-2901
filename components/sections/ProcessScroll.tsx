@@ -31,9 +31,8 @@ export default function ProcessScroll({ index }: { index: number }) {
   }, []);
 
   const steps = process.map((s, i) => (
-    <li key={s.title} className="relative border-t border-muted pt-8 pr-8 md:shrink-0 md:w-[380px]">
-      <span className="absolute -top-[5px] left-0 h-[9px] w-[9px] rounded-[3px] bg-muted" aria-hidden="true" />
-      <p className="t-mono text-text-3">{String(i + 1).padStart(2, "0")} / {s.time}</p>
+    <li key={s.title} className="card-dash p-6 md:p-8 md:shrink-0 md:w-[380px]">
+      <p className="flex items-baseline justify-between t-mono text-text-3"><span className="font-display text-[length:var(--fs-4)] leading-none text-text">{String(i + 1).padStart(2, "0")}</span>{s.time}</p>
       <h3 className="t-h3 mt-4">{s.title}</h3>
       <p className="t-body mt-3">{s.body}</p>
     </li>
@@ -47,10 +46,10 @@ export default function ProcessScroll({ index }: { index: number }) {
         </div>
         <div className="wrap w-full mt-14 md:mt-20">
           {/* Mobile + reduced motion: plain list */}
-          <ol className="grid gap-12 md:grid-cols-2 lg:grid-cols-3 motion-safe:md:hidden">{steps}</ol>
+          <ol className="grid gap-3 md:grid-cols-2 lg:grid-cols-3 motion-safe:md:hidden">{steps}</ol>
           {/* Desktop with motion: pinned horizontal track */}
           <div ref={viewport} className="relative hidden motion-safe:md:block">
-            <motion.ol ref={track} className="flex gap-[var(--gutter)]" style={{ x }}>
+            <motion.ol ref={track} className="flex gap-3" style={{ x }}>
               {steps}
             </motion.ol>
           </div>
