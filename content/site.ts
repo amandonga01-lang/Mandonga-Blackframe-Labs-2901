@@ -33,7 +33,7 @@ export const site = {
   hero: {
     label: "Video editing studio",
     /** Small pill above the headline (the "What's new" chip). */
-    chip: "Now booking: first cuts in 24 hours",
+    chip: "Now booking: first cuts in 24 to 48 hours",
     /** Headline lines, set in caps. Wrap the leading words in **double stars** to colour them violet. */
     lines: ["**We edit videos** people", "actually finish watching."],
     headline: "We edit videos people actually finish watching.",
@@ -84,6 +84,12 @@ export const site = {
 
 export const whatsappLink = (text = "Hi BlackFrameLabs, I have a video project.") =>
   `https://wa.me/${site.whatsapp.number}?text=${encodeURIComponent(text)}`;
+
+/** Until a Cal.com link is set, the main CTA goes to /contact, so it is labelled honestly. */
+export const cta = {
+  label: site.bookingLink ? "Book a call" : "Talk to an editor",
+  short: site.bookingLink ? "Book" : "Talk",
+};
 
 export const bookingUrl = () => {
   const l = site.bookingLink;

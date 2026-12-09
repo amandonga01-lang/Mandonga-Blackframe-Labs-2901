@@ -7,7 +7,7 @@ import QualifyForm from "@/components/contact/QualifyForm";
 import LocalTime from "@/components/layout/LocalTime";
 import { site, whatsappLink } from "@/content/site";
 
-export const metadata: Metadata = { title: "Contact", description: "Book a call or send a short brief. We reply within 24 hours.", alternates: { canonical: "/contact" } };
+export const metadata: Metadata = { title: "Contact", description: "Talk to an editor or send a short brief. We reply within 24 hours.", alternates: { canonical: "/contact" } };
 
 export default function ContactPage() {
   const channels = [
@@ -18,7 +18,7 @@ export default function ContactPage() {
     <>
       <PageHead
         label="Contact"
-        lines={["Book **a call.**"]}
+        lines={[site.bookingLink ? "Book **a call.**" : "Talk to **an editor.**"]}
         intro="Fifteen minutes to see if we're a fit. Or send a short brief below and we'll reply within 24 hours."
         chips={[
           { label: "Call", value: "15 min" },

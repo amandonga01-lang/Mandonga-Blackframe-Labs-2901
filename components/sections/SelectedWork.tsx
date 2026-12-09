@@ -85,7 +85,7 @@ function Wall({ children }: { children: (p: MotionValue<number>, on: boolean) =>
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const rotateX = useTransform(p, [0, 0.45, 1], [24, 0, -14]);
   return (
-    <div ref={ref} className="mt-14 md:mt-20" style={on ? { perspective: "1600px" } : undefined}>
+    <div ref={ref} className="mt-14 md:mt-20 overflow-x-clip" style={on ? { perspective: "1600px" } : undefined}>
       <motion.div
         style={on ? { rotateX, transformStyle: "preserve-3d" } : undefined}
         className="grid grid-cols-2 md:grid-cols-12 gap-x-[var(--gutter)] gap-y-12 md:gap-y-16"

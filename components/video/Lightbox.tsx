@@ -8,7 +8,7 @@ import type { PortfolioItem } from "@/content/portfolio";
 import { SERVICE_LABEL, metaLine } from "@/lib/labels";
 import { EASE } from "@/lib/motion";
 import { track } from "@/lib/analytics";
-import { bookingUrl } from "@/content/site";
+import { bookingUrl, cta } from "@/content/site";
 
 type Props = { items: PortfolioItem[]; index: number | null; onIndex: (i: number) => void; onClose: () => void };
 
@@ -132,7 +132,7 @@ function Inner({ items, index, onIndex, onClose }: { items: PortfolioItem[]; ind
             </dl>
           )}
           <div className="mt-auto pt-4">
-            <Button href={bookingUrl()} event="book_call_click" className="w-full justify-center">Book a call about this</Button>
+            <Button href={bookingUrl()} event="book_call_click" className="w-full justify-center">Ask about this video</Button>
           </div>
         </aside>
       </motion.div>

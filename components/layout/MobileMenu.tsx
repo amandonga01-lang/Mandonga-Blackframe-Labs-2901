@@ -4,18 +4,21 @@ import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { NAV } from "./nav-links";
 import Button from "../ui/Button";
-import { bookingUrl, site } from "@/content/site";
+import { bookingUrl, site, cta } from "@/content/site";
 import { EASE } from "@/lib/motion";
 
 /** Full-screen menu: large Display links numbered in mono. Esc closes; focus is trapped. */
 export default function MobileMenu({ onClose }: { onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
+  // Kept in a ref so the effect runs once per open, not on every parent render.
+  const close = useRef(onClose);
+  useEffect(() => { close.current = onClose; });
   useEffect(() => {
     const el = ref.current!;
     const focusables = () => Array.from(el.querySelectorAll<HTMLElement>("a,button"));
     focusables()[0]?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") close.current();
       if (e.key === "Tab") {
         const f = focusables();
         const first = f[0], last = f[f.length - 1];
@@ -28,8 +31,9 @@ export default function MobileMenu({ onClose }: { onClose: () => void }) {
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
+      document.querySelector<HTMLElement>('[aria-controls="mobile-menu"]')?.focus();
     };
-  }, [onClose]);
+  }, []);
 
   const links = [{ href: "/", label: "Home" }, ...NAV, { href: "/contact", label: "Contact" }];
   return (
@@ -69,7 +73,7 @@ export default function MobileMenu({ onClose }: { onClose: () => void }) {
       </nav>
       <div className="mt-auto flex flex-col gap-4">
         <Button href={bookingUrl()} event="book_call_click" size="lg" className="justify-center">
-          Book a call
+          {cta.label}
         </Button>
         <a href={`mailto:${site.email}`} className="t-mono text-text-2 text-center">{site.email}</a>
       </div>

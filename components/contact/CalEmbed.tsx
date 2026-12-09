@@ -10,7 +10,7 @@ export default function CalEmbed() {
         <div aria-hidden="true" className="pointer-events-none absolute -z-10 right-[-8%] top-1/2 hidden w-[min(30vw,380px)] -translate-y-1/2 opacity-60 md:block">
           <Horizon />
         </div>
-        <p className="t-mono flex items-center gap-2.5 text-text-3"><span aria-hidden="true" className="rec" />Talk to an editor</p>
+        <p className="t-mono text-text-3">Talk to an editor</p>
         <p className="mt-5 max-w-[28ch] font-medium text-[length:clamp(var(--fs-1),2.2vw,var(--fs-3))] leading-[1.25] tracking-[-0.015em]">Message us directly and <span className="text-signal-text">the person who&apos;ll edit your videos replies,</span> usually the same day.</p>
         <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <a href={`mailto:${site.email}?subject=Intro%20call`} className="inline-flex h-14 items-center justify-between gap-4 rounded-full bg-signal-fill px-6 font-medium text-white transition-colors duration-500 hover:bg-white hover:text-ink min-w-0">

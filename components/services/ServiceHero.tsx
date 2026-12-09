@@ -7,7 +7,7 @@ import MediaReveal from "../ui/MediaReveal";
 import StatChips from "../ui/StatChip";
 import type { Service } from "@/content/services";
 import { bySlug } from "@/content/portfolio";
-import { bookingUrl } from "@/content/site";
+import { bookingUrl, cta } from "@/content/site";
 
 export default function ServiceHero({ s }: { s: Service }) {
   const sample = bySlug(s.sample);
@@ -28,7 +28,7 @@ export default function ServiceHero({ s }: { s: Service }) {
             ]}
           />
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button href={bookingUrl()} event="book_call_click" size="lg">Book a call</Button>
+            <Button href={bookingUrl()} event="book_call_click" size="lg">{cta.label}</Button>
             <Button href="#work" variant="outline" size="lg">See the work</Button>
           </div>
         </div>

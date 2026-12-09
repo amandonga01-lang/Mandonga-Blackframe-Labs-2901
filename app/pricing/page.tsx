@@ -7,7 +7,7 @@ import Faq from "@/components/sections/Faq";
 import FinalCta from "@/components/sections/FinalCta";
 import { packages } from "@/content/pricing";
 import { faq } from "@/content/faq";
-import { bookingUrl } from "@/content/site";
+import { bookingUrl, cta } from "@/content/site";
 import { pricingModels } from "@/content/copy";
 
 export const metadata: Metadata = { title: "Pricing", description: "Monthly packages for founders, podcasts and brands. Starter, Growth and Partner.", alternates: { canonical: "/pricing" } };
@@ -53,7 +53,7 @@ export default function PricingPage() {
                     </ul>
                     <StatChips className="mt-6" items={[{ label: "Turnaround", value: p.turnaround }, { label: "Revisions", value: p.revisions }]} />
                     <div className="mt-auto pt-8">
-                      <Button href={bookingUrl()} event="book_call_click" variant={i === featured ? "primary" : "outline"} className="w-full justify-center">Book a call</Button>
+                      <Button href={bookingUrl()} event="book_call_click" variant={i === featured ? "primary" : "outline"} className="w-full justify-center">{cta.label}</Button>
                     </div>
                   </div>
                 </Reveal>
@@ -78,8 +78,8 @@ export default function PricingPage() {
         <Reveal className="mt-3">
           <div className="card-dash is-on relative isolate overflow-hidden p-6 md:p-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
             <div aria-hidden="true" className="pointer-events-none absolute -z-10 right-[-10%] top-[-60%] h-[220%] w-[60%] bg-[radial-gradient(closest-side,rgb(123_92_255/0.22),transparent_70%)] blur-[30px]" />
-            <p className="t-h3 max-w-[26ch]" style={{ fontSize: "clamp(var(--fs-2), 2.6vw, var(--fs-4))" }}>Not sure which fits? <strong>Book a call</strong> and we&apos;ll tell you honestly.</p>
-            <Button href={bookingUrl()} event="book_call_click" size="lg" className="self-start md:self-auto">Book a call</Button>
+            <p className="t-h3 max-w-[26ch]" style={{ fontSize: "clamp(var(--fs-2), 2.6vw, var(--fs-4))" }}>Not sure which fits? <strong>Talk to an editor</strong> and we&apos;ll tell you honestly.</p>
+            <Button href={bookingUrl()} event="book_call_click" size="lg" className="self-start md:self-auto">{cta.label}</Button>
           </div>
         </Reveal>
       </section>

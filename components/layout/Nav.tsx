@@ -1,14 +1,14 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Logo from "./Logo";
 import MobileMenu from "./MobileMenu";
 import Button from "../ui/Button";
 import RecDot from "../ui/RecDot";
 import { NAV } from "./nav-links";
-import { bookingUrl, site } from "@/content/site";
+import { bookingUrl, site, cta } from "@/content/site";
 import { EASE } from "@/lib/motion";
 
 /** Brand bar with the links in a glass pill (Reflect reference): hides on scroll down, returns on scroll up, picks up a glass backing once the page moves. */
@@ -32,9 +32,17 @@ export default function Nav() {
 
   useEffect(() => setOpen(false), [path]);
 
+  // Lets sticky bars below the nav (the /work filter bar) follow it as it hides and shows.
+  const headerRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const h = hidden && !open ? 0 : headerRef.current?.offsetHeight ?? 64;
+    document.documentElement.style.setProperty("--nav-offset", `${h}px`);
+  }, [hidden, open]);
+
   return (
     <>
       <motion.header
+        ref={headerRef}
         initial={false}
         animate={{ y: hidden && !open ? -110 : 0 }}
         transition={{ duration: 0.7, ease: EASE }}
@@ -68,8 +76,8 @@ export default function Nav() {
           </ul>
           <div className="ml-auto lg:ml-0 flex items-center gap-2">
             <Button href={bookingUrl()} event="book_call_click" variant="outline" className="max-sm:h-10 max-sm:px-3.5 max-sm:gap-2 max-sm:text-[length:var(--fs--1)]">
-              <span className="sm:hidden">Book</span>
-              <span className="max-sm:hidden">Book a call</span>
+              <span className="sm:hidden">{cta.short}</span>
+              <span className="max-sm:hidden">{cta.label}</span>
             </Button>
             <button
               type="button"
