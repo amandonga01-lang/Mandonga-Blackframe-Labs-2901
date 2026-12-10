@@ -2,7 +2,7 @@
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Center, Environment, Lightformer, Text3D } from "@react-three/drei";
-import { CanvasTexture, MathUtils, MeshPhysicalMaterial, SRGBColorSpace, type Group } from "three";
+import { CanvasTexture, MathUtils, MeshPhysicalMaterial, SRGBColorSpace, type DirectionalLight, type Group, type PointLight } from "three";
 
 const FONT = "/fonts/league-gothic.typeface.json";
 const VIOLET = "#7B5CFF";
@@ -55,6 +55,9 @@ function Scene({
   onReady?: () => void;
 }) {
   const tilt = useRef<Group>(null);
+  // The violet rim (light from the black hole) comes up as the word rises: a black silhouette lit from behind.
+  const rimDir = useRef<DirectionalLight>(null);
+  const rimPoint = useRef<PointLight>(null);
   const materials = useMemo(
     () => [
       // Faces: dark glossy near-black metal.
@@ -115,7 +118,11 @@ function Scene({
     const k = Math.min(1, dt * 4);
     g.rotation.x = MathUtils.lerp(g.rotation.x, tx, k);
     g.rotation.y = MathUtils.lerp(g.rotation.y, ty, k);
-    if (Math.abs(g.rotation.x - tx) > 1e-4 || Math.abs(g.rotation.y - ty) > 1e-4) invalidate();
+    const rim = 0.15 + 0.85 * scroll * scroll;
+    if (rimDir.current) rimDir.current.intensity = MathUtils.lerp(rimDir.current.intensity, 6 * rim, k);
+    if (rimPoint.current) rimPoint.current.intensity = MathUtils.lerp(rimPoint.current.intensity, 70 * rim, k);
+    const rimMoving = !!rimDir.current && Math.abs(rimDir.current.intensity - 6 * rim) > 0.01;
+    if (Math.abs(g.rotation.x - tx) > 1e-4 || Math.abs(g.rotation.y - ty) > 1e-4 || rimMoving) invalidate();
   });
 
   return (
@@ -124,8 +131,8 @@ function Scene({
       <ambientLight intensity={0.25} />
       <pointLight position={[-5, 4, 6]} intensity={60} distance={30} decay={1.6} color="#ffffff" />
       <directionalLight position={[3, 5, 4]} intensity={0.6} color="#ffffff" />
-      <directionalLight position={[0, -6, -4]} intensity={6} color={VIOLET} />
-      <pointLight position={[0, -2.6, 1.5]} intensity={70} distance={14} decay={1.6} color={VIOLET} />
+      <directionalLight ref={rimDir} position={[0, -6, -4]} intensity={6} color={VIOLET} />
+      <pointLight ref={rimPoint} position={[0, -2.6, 1.5]} intensity={70} distance={14} decay={1.6} color={VIOLET} />
       <Environment resolution={256} frames={1}>
         {/* Broad, dim studio card in front so the letter faces read as glossy black, not a void. */}
         <Lightformer form="rect" intensity={0.5} color="#ffffff" position={[0, 4, 9]} scale={[24, 7, 1]} />

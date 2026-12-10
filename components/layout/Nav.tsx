@@ -46,7 +46,7 @@ export default function Nav() {
         initial={false}
         animate={{ y: hidden && !open ? -110 : 0 }}
         transition={{ duration: 0.7, ease: EASE }}
-        className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-700 border-b ${scrolled ? "bg-ink/75 backdrop-blur-md border-line" : "bg-transparent border-transparent"}`}
+        className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-700 border-b ${scrolled ? "bg-ink/90 border-line" : "bg-transparent border-transparent"}`}
       >
         <nav
           aria-label="Main"
@@ -58,7 +58,7 @@ export default function Nav() {
               <RecDot /> {site.availability}
             </span>
           )}
-          <ul className="ml-auto mr-4 hidden lg:flex items-center gap-0.5 rounded-full border border-white/10 bg-white/[0.04] backdrop-blur-md p-1">
+          <ul className="ml-auto mr-4 hidden lg:flex items-center gap-0.5 rounded-full border border-white/10 bg-ink/60 p-1">
             {NAV.map((l) => {
               const active = path === l.href || path.startsWith(l.href + "/");
               return (

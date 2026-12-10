@@ -7,6 +7,7 @@ import LocalTime from "./LocalTime";
 import Mark from "../brand/Mark";
 import Sparkle from "../brand/Sparkle";
 import Wordmark3D from "../brand/Wordmark3D";
+import MotionToggle from "./MotionToggle";
 import { publishedCaseStudies } from "@/content/case-studies";
 
 export default function Footer() {
@@ -57,6 +58,7 @@ export default function Footer() {
         <span className="flex gap-6">
           <Link href="/privacy" className="hover:text-text">Privacy</Link>
           <Link href="/terms" className="hover:text-text">Terms</Link>
+          <MotionToggle />
         </span>
         <span className="flex items-center gap-2"><Sparkle className="text-signal-text" />Imagine. Edit. Transcend.</span>
       </div>

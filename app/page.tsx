@@ -10,12 +10,18 @@ import Testimonials, { hasTestimonials } from "@/components/sections/Testimonial
 import AiHuman from "@/components/sections/AiHuman";
 import Faq from "@/components/sections/Faq";
 import FinalCta from "@/components/sections/FinalCta";
+import { Crossing, Flight, ReelChapter } from "@/components/journey/Chapters";
+import ChapterRail from "@/components/journey/ChapterRail";
 import { faq } from "@/content/faq";
 import { portfolio } from "@/content/portfolio";
 import { JsonLd, videoLd } from "@/lib/seo";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
+/**
+ * The home page is one journey: in front of the black hole, through it, and out into a galaxy, with one view per
+ * section (JourneyCanvas reads the `data-chapter` marks). Every section is still ordinary, readable HTML.
+ */
 export default function Home() {
   // Section timecodes count up only through sections that actually render.
   let n = 0;
@@ -23,16 +29,37 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <Crossing />
+      <ReelChapter />
       <ClientMarquee />
-      <SelectedWork index={next()} />
-      <ServicesList index={next()} />
-      {hasResults() && <Results index={next()} />}
-      {featuredCase() && <CaseHighlight index={next()} />}
-      <ProcessScroll index={next()} />
-      {hasTestimonials() && <Testimonials index={next()} />}
-      <AiHuman index={next()} />
-      <Faq index={next()} items={faq} />
-      <FinalCta index={next()} hole />
+      <Flight />
+      <div id="work" data-chapter="work" className="scroll-mt-16">
+        <SelectedWork index={next()} />
+      </div>
+      <Flight />
+      <div data-chapter="services">
+        <ServicesList index={next()} />
+        {hasResults() && <Results index={next()} />}
+        {featuredCase() && <CaseHighlight index={next()} />}
+      </div>
+      <Flight />
+      <div data-chapter="process">
+        <ProcessScroll index={next()} />
+        {hasTestimonials() && <Testimonials index={next()} />}
+      </div>
+      <Flight />
+      <div data-chapter="ai">
+        <AiHuman index={next()} />
+      </div>
+      <Flight />
+      <div data-chapter="faq">
+        <Faq index={next()} items={faq} />
+      </div>
+      <Flight />
+      <div data-chapter="cta">
+        <FinalCta index={next()} />
+      </div>
+      <ChapterRail />
       <JsonLd data={videoLd(portfolio.filter((p) => p.featured))} />
     </>
   );

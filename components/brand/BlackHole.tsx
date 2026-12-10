@@ -19,7 +19,7 @@ import Horizon from "./Horizon";
  * x0.8) without recompiling the shader, and never steps back up. three.js loads after first paint;
  * the CSS <Horizon /> is the instant first frame and the no-WebGL fallback.
  */
-const FRAG = /* glsl */ `
+export const FRAG = /* glsl */ `
 precision highp float;
 uniform vec2 uRes;
 uniform float uTime;
@@ -28,6 +28,9 @@ uniform float uTilt;
 uniform float uPitch;  // camera height above the disk plane (radians)
 uniform float uDist;   // camera distance (horizon radius = 1)
 uniform float uSteps;  // ray-march budget, <= MAX_STEPS; lowered at runtime on slow devices
+uniform vec2 uCenter;  // screen offset of the hole (uv units, height = 1)
+uniform float uEdge;   // 1 = fade canvas edges into the page, 0 = full-bleed with a soft vignette
+uniform float uFov;    // focal length (2.4 default; lower = wider)
 
 #define MAX_STEPS 300
 #define DISK_IN 2.6
@@ -99,7 +102,7 @@ vec3 sky(vec3 d){
 }
 
 void main(){
-  vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+  vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y - uCenter;
   uv = rot(uTilt) * uv;                                   // tilt of the disk on screen
 
   float yaw = 0.18 * sin(uTime * 0.025) + uMouse.x * 0.22;
@@ -109,7 +112,7 @@ void main(){
   vec3 fw = normalize(-ro);
   vec3 rt = normalize(cross(vec3(0.0, 1.0, 0.0), fw));
   vec3 up = cross(fw, rt);
-  vec3 vel = normalize(fw * 2.4 + rt * uv.x + up * uv.y);
+  vec3 vel = normalize(fw * uFov + rt * uv.x + up * uv.y);
   vec3 pos = ro;
   vec3 hv = cross(pos, vel);
   float h2 = dot(hv, hv);
@@ -150,7 +153,7 @@ void main(){
   // of the hard captured / escaped switch (stair-stepped at low resolution) the escaped light fades in over
   // about one pixel's worth of b, so the circle's rim is smooth.
   float b = sqrt(h2);
-  float px = dist / (2.4 * uRes.y);
+  float px = dist / (uFov * uRes.y);
   float edge = smoothstep(2.598 - 2.0 * px, 2.598 + 2.5 * px, b);
   vec3 col = acc.rgb;
   col += (1.0 - acc.a) * sky(normalize(vel)) * edge * (captured ? 0.0 : 1.0);
@@ -164,12 +167,14 @@ void main(){
 
   // Fade the canvas edges into the page.
   vec2 e = gl_FragCoord.xy / uRes;
-  col *= smoothstep(0.0, 0.14, e.x) * smoothstep(0.0, 0.14, 1.0 - e.x) * smoothstep(0.0, 0.16, e.y) * smoothstep(0.0, 0.16, 1.0 - e.y);
+  float fade = smoothstep(0.0, 0.14, e.x) * smoothstep(0.0, 0.14, 1.0 - e.x) * smoothstep(0.0, 0.16, e.y) * smoothstep(0.0, 0.16, 1.0 - e.y);
+  float vig = 1.0 - 0.35 * dot(e - 0.5, e - 0.5) * 2.0;
+  col *= mix(vig, fade, uEdge);
   vec3 ink = vec3(13.0 / 255.0);
   gl_FragColor = vec4(ink + col * (1.0 - ink), 1.0);
 }`;
 
-const VERT = /* glsl */ `void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+export const VERT = /* glsl */ `void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
 export type BlackHoleCamera = () => { pitch: number; dist: number };
 
@@ -219,6 +224,9 @@ export default function BlackHole({ className = "", tilt = -0.13, camera }: { cl
         uPitch: { value: 0.16 },
         uDist: { value: 42 },
         uSteps: { value: fine ? 300 : 200 },
+        uCenter: { value: new THREE.Vector2(0, 0) },
+        uEdge: { value: 1 },
+        uFov: { value: 2.4 },
       };
       const material = new THREE.ShaderMaterial({
         vertexShader: VERT,

@@ -10,6 +10,8 @@ import Grain from "@/components/layout/Grain";
 import PageGrid from "@/components/layout/PageGrid";
 import TiltField from "@/components/layout/TiltField";
 import HashRedirect from "@/components/layout/HashRedirect";
+import JourneyCanvas from "@/components/journey/JourneyCanvas";
+import { MOTION_SCRIPT } from "@/lib/motionScript";
 import { site } from "@/content/site";
 import { JsonLd, organizationLd } from "@/lib/seo";
 
@@ -34,8 +36,9 @@ const adobeKit = process.env.NEXT_PUBLIC_ADOBE_FONTS_KIT;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${gothic.variable} ${sans.variable} ${archivo.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${gothic.variable} ${sans.variable} ${archivo.variable}`}>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: MOTION_SCRIPT }} />
         {adobeKit && (
           <>
             <link rel="preconnect" href="https://use.typekit.net" crossOrigin="anonymous" />
@@ -48,6 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] rounded-full bg-signal-fill px-4 py-2 text-white">
           Skip to content
         </a>
+        <JourneyCanvas />
         <PageGrid />
         <HashRedirect />
         <SmoothScroll />

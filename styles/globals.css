@@ -376,3 +376,9 @@ html.lenis, html.lenis body { height: auto; }
 }
 .card-dash { transition: transform 0.8s var(--ease), background 0.5s var(--ease); }
 .card-dash.is-tilting { transition: transform 0.15s linear, background 0.5s var(--ease); }
+
+/* ─── Home journey: flight spacers collapse when motion is reduced ─────────── */
+@media (prefers-reduced-motion: reduce) {
+  .journey-gap { height: 0 !important; }
+}
+html.motion-off .journey-gap { height: 0 !important; }

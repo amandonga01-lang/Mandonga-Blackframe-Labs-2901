@@ -1,17 +1,16 @@
 import TimecodeLabel from "../type/TimecodeLabel";
 import RevealLines from "../type/RevealLines";
 import Button from "../ui/Button";
-import FallSection from "../brand/FallingHole";
 import { bookingUrl, site, cta } from "@/content/site";
 
 /**
  * Final statement: the free sample-cut offer (one 30–60 s clip, cut and sent back within 48 hours, one per company).
- * `hole` (home only) puts it over the black hole you fall into as the page ends; otherwise a violet glow.
+ * On home it sits over the galaxy (the stars gather toward the core behind it); elsewhere, a violet glow.
  */
-export default function FinalCta({ index, lines = ["**Send us one clip.**", "We'll send back a sample cut in 48 hours."], hole = false }: { index: number; lines?: string[]; hole?: boolean }) {
+export default function FinalCta({ index, lines = ["**Send us one clip.**", "We'll send back a sample cut in 48 hours."] }: { index: number; lines?: string[] }) {
   const content = (
     <div className="wrap section relative grid-12 items-center gap-y-10 w-full">
-      <div className={hole ? "col-span-12 lg:col-span-8" : "col-span-12"}>
+      <div className="col-span-12">
         <TimecodeLabel index={index}>Final cut</TimecodeLabel>
         <RevealLines className="t-hero mt-6 max-w-[20ch]" lines={lines} />
         <p className="t-body mt-8 text-text!">A free sample cut of one 30–60 second clip, delivered in 48 hours. One per company.</p>
@@ -28,7 +27,6 @@ export default function FinalCta({ index, lines = ["**Send us one clip.**", "We'
       </div>
     </div>
   );
-  if (hole) return <FallSection>{content}</FallSection>;
   return (
     <section className="relative isolate">
       <div className="glow" aria-hidden="true" />
