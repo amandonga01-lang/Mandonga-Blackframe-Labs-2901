@@ -43,13 +43,15 @@ export default function JourneyCanvas() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const flash = useRef<HTMLDivElement>(null);
   const poster = useRef<HTMLDivElement>(null);
-  const engine = useRef<{ setMode: (home: boolean) => void } | null>(null);
+  const engine = useRef<{ setMode: (home: boolean, path: string) => void } | null>(null);
   const modeRef = useRef(home);
   modeRef.current = home;
+  const pathRef = useRef(path);
+  pathRef.current = path;
 
   useEffect(() => {
-    engine.current?.setMode(home);
-  }, [home]);
+    engine.current?.setMode(home, path);
+  }, [home, path]);
 
   useEffect(() => {
     let disposed = false;
@@ -63,7 +65,7 @@ export default function JourneyCanvas() {
       nav.connection?.saveData || mem <= 1 ? "off" : mem <= 2 || cores <= 2 ? "low" : mem <= 4 || cores <= 4 || !fineP || innerWidth < 768 ? "mid" : "high";
     if (tier === "off") {
       // Poster only: the CSS black hole fades out as you leave the first screen.
-      const fadePoster = () => { if (poster.current) poster.current.style.opacity = String(Math.max(0, 1 - scrollY / innerHeight)); };
+      const fadePoster = () => { if (poster.current && modeRef.current) poster.current.style.opacity = String(Math.max(0, 1 - scrollY / innerHeight)); };
       fadePoster();
       addEventListener("scroll", fadePoster, { passive: true });
       return () => removeEventListener("scroll", fadePoster);
@@ -367,6 +369,15 @@ export default function JourneyCanvas() {
 
       // ── State ───────────────────────────────────────────────────────────────────────────────────────────────
       let isHome = modeRef.current;
+      // Inner pages: each route gets its own view of the galaxy (angle, height, which side the core sits on).
+      let route = { a: 0, h: 0.5, side: 1 };
+      const setRoute = (p: string) => {
+        let hsh = 2166136261;
+        for (let i = 0; i < p.length; i++) hsh = Math.imul(hsh ^ p.charCodeAt(i), 16777619);
+        const u = (n: number) => ((hsh >>> n) & 1023) / 1023;
+        route = { a: u(0) * Math.PI * 2, h: u(10), side: u(20) < 0.5 ? -1 : 1 };
+      };
+      setRoute(pathRef.current);
       let mx = 0, my = 0, smx = 0, smy = 0;
       const onMove = (e: PointerEvent) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; lastMoveAt = performance.now(); };
       if (fine) addEventListener("pointermove", onMove, { passive: true });
@@ -418,9 +429,14 @@ export default function JourneyCanvas() {
           posCurve.getPoint(u, vPos);
           lookCurve.getPoint(u, vLook);
         } else {
-          const a = (isStill ? 0.6 : clock * 0.012) + 0.6;
-          vPos.set(Math.sin(a) * 120, 46, Math.cos(a) * 120);
-          vLook.set(0, -8, 0);
+          // Scrolling the page glides the camera in and around the galaxy; it also turns slowly on its own.
+          const sf = clamp01(y / maxY);
+          const a = route.a + (isStill ? 0 : clock * 0.008) + sf * 0.9;
+          const rad = 66 - 20 * sf;
+          vPos.set(Math.sin(a) * rad, 12 + 18 * route.h - 6 * sf, Math.cos(a) * rad);
+          // Keep the bright core off to one side so the page's text sits over calmer sky.
+          vRight.set(-vPos.z, 0, vPos.x).normalize();
+          vLook.set(0, -3, 0).addScaledVector(vRight, route.side * 30);
         }
         cam.position.copy(vPos);
         cam.lookAt(vLook);
@@ -436,12 +452,12 @@ export default function JourneyCanvas() {
         // Exposure: fades in on emergence, dims at docks so text over it stays readable.
         const near = (k: Key) => clamp01(1 - Math.abs(sDamped - IDX[k]));
         const conv = isHome ? near("cta") : 0;
-        let exposure = isHome ? smooth(0.05, 0.7, e) * (1 - 0.55 * dock) : 0.3;
+        let exposure = isHome ? smooth(0.05, 0.7, e) * (1 - 0.55 * dock) : 0.55;
         if (isHome) exposure *= 1 + 0.25 * near("footer");
         su.uExposure.value = exposure;
         su.uConverge.value = conv;
         su.uTime.value = isStill ? 40 : clock;
-        nu.uExposure.value = exposure;
+        nu.uExposure.value = exposure * (isHome ? 1 : 2.2);
         nu.uTime.value = isStill ? 40 : clock;
         bu.uExposure.value = exposure;
         bu.uTime.value = isStill ? 0 : clock;
@@ -534,7 +550,7 @@ export default function JourneyCanvas() {
 
         if (isStill) {
           // One still view per section; re-render (with a cross-fade) only when the view changes.
-          const pose = phase === "galaxy" ? `${isHome}:${isHome ? Math.round(Math.max(pathAt(y).s, IDX.reel)) : 0}` : phase;
+          const pose = phase === "galaxy" ? `${isHome}:${pathRef.current}:${isHome ? Math.round(Math.max(pathAt(y).s, IDX.reel)) : 0}` : phase;
           if (pose !== stillPose) {
             const first = !stillPose;
             stillPose = pose;
@@ -596,8 +612,9 @@ export default function JourneyCanvas() {
       reduceQ.addEventListener("change", () => { stillPose = ""; });
 
       engine.current = {
-        setMode: (h: boolean) => {
+        setMode: (h: boolean, p: string) => {
           isHome = h;
+          setRoute(p);
           sDamped = -1;
           stillPose = "";
           // The new page renders after the route change; measure once it is in the DOM.
@@ -626,12 +643,21 @@ export default function JourneyCanvas() {
     <>
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-[2]">
         {/* Poster: the first frame before WebGL, and the fallback without it. */}
-        {home && (
-          <div ref={poster}>
-            <Starfield count={160} seed={7} size={0.9} opacity={0.5} className="absolute inset-0 h-full w-full" />
-            <Horizon className="absolute left-1/2 top-[78%] w-[min(60vw,640px)] -translate-x-1/2 -translate-y-1/2" />
-          </div>
-        )}
+        <div ref={poster}>
+          {home ? (
+            <>
+              <Starfield count={160} seed={7} size={0.9} opacity={0.5} className="absolute inset-0 h-full w-full" />
+              <Horizon className="absolute left-1/2 top-[78%] w-[min(60vw,640px)] -translate-x-1/2 -translate-y-1/2" />
+            </>
+          ) : (
+            // Cosmic background in pure CSS: the first frame on inner pages, and all of it on devices without 3D.
+            <>
+              <div className="absolute inset-0 bg-[radial-gradient(60%_45%_at_78%_22%,rgb(123_92_255/0.22),transparent_70%),radial-gradient(50%_40%_at_15%_80%,rgb(60_90_220/0.14),transparent_70%),radial-gradient(30%_25%_at_60%_60%,rgb(190_80_200/0.08),transparent_70%)]" />
+              <Starfield count={220} seed={11} size={0.8} opacity={0.5} className="absolute inset-0 h-full w-full" />
+              <Starfield count={40} seed={29} size={1.6} opacity={0.75} className="absolute inset-0 h-full w-full" />
+            </>
+          )}
+        </div>
         <canvas ref={canvas} className="absolute inset-0 h-full w-full opacity-0 transition-opacity duration-[400ms]" />
       </div>
       <div

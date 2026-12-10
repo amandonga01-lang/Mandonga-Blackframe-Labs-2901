@@ -45,7 +45,7 @@ export default function WorkBrowser({ only }: { only?: FilterId }) {
   return (
     <>
       {!only && (
-        <div className="sticky top-[var(--nav-offset,64px)] transition-[top] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] z-30 mt-12 -mx-[var(--margin)] px-[var(--margin)] py-3 flex flex-col md:flex-row md:items-center gap-3 bg-ink/90 backdrop-blur-md border-b border-muted/50">
+        <div className="sticky top-[var(--nav-offset,64px)] transition-[top] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] z-30 mt-12 -mx-[var(--margin)] px-[var(--margin)] py-3 flex flex-col md:flex-row md:items-center gap-3 bg-ink/95 border-b border-muted/50">
           <div role="toolbar" aria-label="Filter by service" className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
             {FILTERS.map((f) => {
               const active = filter === f.id;
@@ -57,7 +57,7 @@ export default function WorkBrowser({ only }: { only?: FilterId }) {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setParam("filter", f.id)}
-                  className={`t-mono shrink-0 rounded-full border px-4 py-2.5 backdrop-blur-md transition-colors duration-500 ${
+                  className={`t-mono shrink-0 rounded-full border px-4 py-2.5 bg-ink/60 transition-colors duration-500 ${
                     active ? "border-signal bg-signal-fill text-white" : "border-muted bg-ink/70 text-text-2 hover:border-text hover:text-text"
                   }`}
                 >
@@ -66,7 +66,7 @@ export default function WorkBrowser({ only }: { only?: FilterId }) {
               );
             })}
           </div>
-          <div role="radiogroup" aria-label="Format" className="flex w-fit shrink-0 rounded-full border border-muted bg-ink/70 p-1 backdrop-blur-md">
+          <div role="radiogroup" aria-label="Format" className="flex w-fit shrink-0 rounded-full border border-muted bg-ink/80 p-1">
             {(["all", "landscape", "vertical"] as FormatId[]).map((f) => (
               <button
                 key={f}
