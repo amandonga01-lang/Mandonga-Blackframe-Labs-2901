@@ -57,7 +57,7 @@ void main(){
   vUv = aCorner;
   vColor = aColor;
   vSeed = aSeed;
-  vFade = smoothstep(aSize * 0.35, aSize * 1.3, dist) * (1.0 - smoothstep(260.0, 420.0, dist));
+  vFade = smoothstep(aSize * 0.9, aSize * 2.6, dist) * (1.0 - smoothstep(260.0, 420.0, dist));
 }`;
 
 export const NEB_FRAG = /* glsl */ `

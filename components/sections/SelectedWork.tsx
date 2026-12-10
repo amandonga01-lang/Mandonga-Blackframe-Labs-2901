@@ -1,6 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { useState } from "react";
 import Link from "next/link";
 import VideoCard from "../video/VideoCard";
 import Lightbox from "../video/Lightbox";
@@ -8,35 +7,33 @@ import SectionHead from "./SectionHead";
 import Reveal from "../type/Reveal";
 import { portfolio, type PortfolioItem } from "@/content/portfolio";
 
-// Editorial asymmetric placement on the 12-col grid (desktop). Slots are designed per format, and featured
-// items are poured into them by format, so the layout holds whatever order the data file is in.
-const PATTERN: { f: "L" | "V"; cls: string }[] = [
-  { f: "L", cls: "md:col-span-9" },
-  { f: "V", cls: "md:col-span-3 md:self-end" },
-  { f: "V", cls: "md:col-span-3" },
-  { f: "L", cls: "md:col-span-6 md:self-center" },
-  { f: "V", cls: "md:col-span-3" },
-  { f: "V", cls: "md:col-span-3" },
-  { f: "V", cls: "md:col-span-3" },
-  { f: "L", cls: "md:col-span-6 md:self-center" },
-];
+/**
+ * An orderly grid: every 16:9 film is the same size (two per row), every 9:16 reel is the same size (four per row
+ * on desktop, two on phones). Rows go landscape pair, vertical row, landscape pair, so the page has a steady rhythm.
+ * Featured items are poured into rows by format, so the layout holds whatever order the data file is in.
+ */
+type Row = { f: "L" | "V"; items: PortfolioItem[] };
 
-function arrange(items: PortfolioItem[]) {
+function arrange(items: PortfolioItem[]): Row[] {
   const L = items.filter((i) => i.format === "landscape");
   const V = items.filter((i) => i.format !== "landscape");
-  const out: { item: PortfolioItem; cls: string }[] = [];
-  for (const slot of PATTERN) {
-    const item = (slot.f === "L" ? L : V).shift();
-    if (item) out.push({ item, cls: slot.cls });
-  }
-  [...L, ...V].forEach((item) => out.push({ item, cls: "md:col-span-4" }));
-  return out;
+  const rows: Row[] = [];
+  const take = (f: "L" | "V", n: number) => {
+    const src = f === "L" ? L : V;
+    if (src.length >= n) rows.push({ f, items: src.splice(0, n) });
+  };
+  take("L", 2);
+  take("V", 4);
+  take("L", 2);
+  take("V", 4);
+  return rows;
 }
 
 export default function SelectedWork({ index }: { index: number }) {
-  const placed = arrange(portfolio.filter((p) => p.featured).slice(0, 8));
-  const items = placed.map((p) => p.item);
+  const rows = arrange(portfolio.filter((p) => p.featured));
+  const items = rows.flatMap((r) => r.items);
   const [open, setOpen] = useState<number | null>(null);
+  let n = 0;
   return (
     <section className="wrap section">
       <div className="grid-12 items-end gap-y-8">
@@ -47,60 +44,23 @@ export default function SelectedWork({ index }: { index: number }) {
           </Link>
         </Reveal>
       </div>
-      <Wall>
-        {(p, on) =>
-          placed.map(({ item: it, cls }, i) => (
-            <WallItem key={it.slug} p={p} on={on} depth={DEPTH[i % DEPTH.length]} className={`${it.format === "landscape" ? "col-span-2" : "col-span-1"} ${cls}`}>
-              <Reveal delay={(i % 3) * 0.08}>
-                <VideoCard item={it} onOpen={() => setOpen(i)} sizes={it.format === "landscape" ? "(max-width:768px) 100vw, 60vw" : "(max-width:768px) 50vw, 25vw"} />
-              </Reveal>
-            </WallItem>
-          ))
-        }
-      </Wall>
+      <div className="mt-14 md:mt-20 flex flex-col gap-y-12 md:gap-y-16">
+        {rows.map((row, r) => (
+          <ul key={r} className={`grid gap-x-[var(--gutter)] gap-y-10 ${row.f === "L" ? "grid-cols-1 md:grid-cols-2" : "grid-cols-2 md:grid-cols-4"}`}>
+            {row.items.map((it) => {
+              const i = n++;
+              return (
+                <li key={it.slug} className="rounded-xl bg-ink/80 p-2 md:p-3">
+                  <Reveal>
+                    <VideoCard item={it} onOpen={() => setOpen(i)} sizes={row.f === "L" ? "(max-width:768px) 100vw, 50vw" : "(max-width:768px) 50vw, 25vw"} />
+                  </Reveal>
+                </li>
+              );
+            })}
+          </ul>
+        ))}
+      </div>
       <Lightbox items={items} index={open} onIndex={setOpen} onClose={() => setOpen(null)} />
     </section>
-  );
-}
-
-// Per-slot depth on the wall: positive comes toward you and drifts faster.
-const DEPTH = [0.2, 1, -0.6, 0.6, -0.2, 1.2, -0.8, 0.4];
-
-/**
- * 3D work wall (desktop with motion only): the grid tips from leaning back, to flat, to leaning forward as it
- * scrolls past, and each card sits at its own depth and drifts at its own speed. Phones keep the flat grid.
- */
-function Wall({ children }: { children: (p: MotionValue<number>, on: boolean) => ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const still = useReducedMotion();
-  const [wide, setWide] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 768px)");
-    const set = () => setWide(mq.matches);
-    set();
-    mq.addEventListener("change", set);
-    return () => mq.removeEventListener("change", set);
-  }, []);
-  const on = wide && !still;
-  const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const rotateX = useTransform(p, [0, 0.45, 1], [24, 0, -14]);
-  return (
-    <div ref={ref} className="mt-14 md:mt-20 overflow-x-clip" style={on ? { perspective: "1600px" } : undefined}>
-      <motion.div
-        style={on ? { rotateX, transformStyle: "preserve-3d" } : undefined}
-        className="grid grid-cols-2 md:grid-cols-12 gap-x-[var(--gutter)] gap-y-12 md:gap-y-16"
-      >
-        {children(p, on)}
-      </motion.div>
-    </div>
-  );
-}
-
-function WallItem({ p, on, depth, className, children }: { p: MotionValue<number>; on: boolean; depth: number; className: string; children: ReactNode }) {
-  const y = useTransform(p, [0, 1], [depth * 90, depth * -90]);
-  return (
-    <motion.div style={on ? { y, z: depth * 70, transformStyle: "preserve-3d" } : undefined} className={className}>
-      {children}
-    </motion.div>
   );
 }

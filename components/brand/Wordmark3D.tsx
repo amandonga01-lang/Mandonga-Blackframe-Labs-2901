@@ -18,7 +18,9 @@ export default function Wordmark3D({ className = "" }: { className?: string }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const small = window.matchMedia("(pointer: coarse), (max-width: 767px)").matches;
+    const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+    // Phones, low-memory machines and data-saver get the CSS extrusion: no second WebGL context to pay for.
+    const small = window.matchMedia("(pointer: coarse), (max-width: 767px)").matches || (nav.deviceMemory ?? 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4 || !!nav.connection?.saveData;
     let webgl = false;
     try {
       const c = document.createElement("canvas");

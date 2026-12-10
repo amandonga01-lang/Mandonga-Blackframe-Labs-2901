@@ -59,8 +59,8 @@ export default function Nav() {
             </span>
           )}
           <ul className="ml-auto mr-4 hidden lg:flex items-center gap-0.5 rounded-full border border-white/10 bg-ink/60 p-1">
-            {NAV.map((l) => {
-              const active = path === l.href || path.startsWith(l.href + "/");
+            {[{ href: "/", label: "Home" }, ...NAV].map((l) => {
+              const active = l.href === "/" ? path === "/" : path === l.href || path.startsWith(l.href + "/");
               return (
                 <li key={l.href}>
                   <Link

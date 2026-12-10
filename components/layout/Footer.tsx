@@ -29,6 +29,7 @@ export default function Footer() {
           </p>
         </div>
         <FooterCol title="Studio" className="col-span-6 md:col-span-2">
+          <Link href="/">Home</Link>
           {NAV.map((l) => (
             <Link key={l.href} href={l.href}>{l.label}</Link>
           ))}

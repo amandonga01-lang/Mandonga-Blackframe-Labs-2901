@@ -42,6 +42,7 @@ export default function JourneyCanvas() {
   const home = path === "/";
   const canvas = useRef<HTMLCanvasElement>(null);
   const flash = useRef<HTMLDivElement>(null);
+  const poster = useRef<HTMLDivElement>(null);
   const engine = useRef<{ setMode: (home: boolean) => void } | null>(null);
   const modeRef = useRef(home);
   modeRef.current = home;
@@ -53,7 +54,28 @@ export default function JourneyCanvas() {
   useEffect(() => {
     let disposed = false;
     let cleanup = () => {};
-    import("three").then((THREE) => {
+    // Device tier, decided once before anything heavy loads. "off" never downloads three.js at all.
+    const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+    const mem = nav.deviceMemory ?? 8;
+    const cores = nav.hardwareConcurrency || 8;
+    const fineP = matchMedia("(pointer: fine)").matches;
+    const tier: "off" | "low" | "mid" | "high" =
+      nav.connection?.saveData || mem <= 1 ? "off" : mem <= 2 || cores <= 2 ? "low" : mem <= 4 || cores <= 4 || !fineP || innerWidth < 768 ? "mid" : "high";
+    if (tier === "off") {
+      // Poster only: the CSS black hole fades out as you leave the first screen.
+      const fadePoster = () => { if (poster.current) poster.current.style.opacity = String(Math.max(0, 1 - scrollY / innerHeight)); };
+      fadePoster();
+      addEventListener("scroll", fadePoster, { passive: true });
+      return () => removeEventListener("scroll", fadePoster);
+    }
+    const T = {
+      high: { stars: 180000, bg: 6000, steps: 300, scatter: 16, oct: 4, warp: 520, fps: 60, gRatio: 1.5, holeMP: 1.2e6, holeRatio: 1 },
+      mid: { stars: 70000, bg: 3000, steps: 160, scatter: 8, oct: 3, warp: 260, fps: 45, gRatio: 1.25, holeMP: 0.9e6, holeRatio: 0.85 },
+      low: { stars: 30000, bg: 1500, steps: 96, scatter: 4, oct: 2, warp: 140, fps: 30, gRatio: 1, holeMP: 0.5e6, holeRatio: 0.6 },
+    }[tier];
+    // Wait for the browser to be idle after first paint, so the page itself (text, buttons) loads first.
+    const idle = (cb: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(cb, { timeout: 1500 }) : setTimeout(cb, 300));
+    new Promise<void>((res) => idle(() => res())).then(() => import("three")).then((THREE) => {
       if (disposed || !canvas.current) return;
       const c = canvas.current;
       let renderer: InstanceType<typeof THREE.WebGLRenderer>;
@@ -72,7 +94,6 @@ export default function JourneyCanvas() {
       renderer.autoClear = true;
 
       const fine = matchMedia("(pointer: fine)").matches;
-      const small = !fine || innerWidth < 768;
       const reduceQ = matchMedia("(prefers-reduced-motion: reduce)");
       const still = () => reduceQ.matches || motionOff();
       const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -88,7 +109,7 @@ export default function JourneyCanvas() {
         uTilt: { value: -0.05 },
         uPitch: { value: 0.16 },
         uDist: { value: 30 },
-        uSteps: { value: small ? 160 : 300 },
+        uSteps: { value: T.steps },
         uCenter: { value: new THREE.Vector2(0, -0.2) },
         uEdge: { value: 0 },
         uFov: { value: 2.4 },
@@ -103,13 +124,12 @@ export default function JourneyCanvas() {
       scene.add(cam);
       const disposables: { dispose: () => void }[] = [holeMat, holeQuad.geometry];
 
-      let seed = 1234567;
-      const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+      const rnd = Math.random;
       const gauss = () => { let u = 0; for (let i = 0; i < 4; i++) u += rnd(); return (u - 2) / 0.58; };
 
       const R = 46;
-      const COUNT = small ? 50000 : 180000;
-      const BG = small ? 2500 : 6000;
+      const COUNT = T.stars;
+      const BG = T.bg;
       const pos = new Float32Array((COUNT + BG) * 3);
       const col = new Float32Array((COUNT + BG) * 3);
       const scl = new Float32Array(COUNT + BG);
@@ -134,7 +154,7 @@ export default function JourneyCanvas() {
         const t = clamp01(r / R);
         tmp.copy(inner).lerp(mid, smooth(0, 0.35, t)).lerp(outer, smooth(0.35, 1, t));
         if (rnd() < 0.03) tmp.copy(warmC);
-        const k = (0.55 + rnd() * 0.45) * (small ? 1.25 : 0.62);
+        const k = (0.55 + rnd() * 0.45) * (0.62 * Math.pow(180000 / COUNT, 0.35));
         col.set([tmp.r * k, tmp.g * k, tmp.b * k], i * 3);
         scl[i] = 0.45 + Math.pow(rnd(), 5) * 2.4;
       }
@@ -160,6 +180,14 @@ export default function JourneyCanvas() {
         transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       });
       const stars = new THREE.Points(starGeo, starMat);
+      // The GPU keeps its own copy; drop the JS arrays after upload to save memory on small devices.
+      const freeAfterUpload = (g: InstanceType<typeof THREE.BufferGeometry>) => {
+        // three sorts transparent objects by bounding sphere, which needs the positions: compute it while we have them.
+        g.computeBoundingSphere();
+        g.computeBoundingBox();
+        Object.values(g.attributes).forEach((a) => (a as InstanceType<typeof THREE.BufferAttribute>).onUpload(function (this: { array: unknown }) { this.array = null; }));
+      };
+      freeAfterUpload(starGeo);
       stars.frustumCulled = false;
       scene.add(stars);
       disposables.push(starGeo, starMat);
@@ -171,9 +199,9 @@ export default function JourneyCanvas() {
         [37, -2, -37, 15, [0.82, 0.3, 0.74]],
         [19, 8, -39, 12, [0.26, 0.46, 1.0]],
         [33, 7, -17, 11, [0.95, 0.58, 0.3]],
-        [0, 0, 0, 30, [0.55, 0.45, 0.95]],
+        [0, 0, 0, 30, [0.38, 0.3, 0.7]],
       ];
-      const SCATTER = small ? 7 : 16;
+      const SCATTER = T.scatter;
       for (let i = 0; i < SCATTER; i++) {
         const a = rnd() * Math.PI * 2, r = 12 + rnd() * 38;
         const tint: [number, number, number] = rnd() < 0.6 ? [0.42, 0.3, 0.95] : [0.25, 0.38, 0.9];
@@ -190,7 +218,7 @@ export default function JourneyCanvas() {
           nCenter.set([x, y, z], j * 3);
           nCorner.set(corners[v], j * 2);
           nSize[j] = size;
-          nColor.set([tint[0] * 0.36, tint[1] * 0.36, tint[2] * 0.36], j * 3);
+          nColor.set([tint[0] * 0.17, tint[1] * 0.17, tint[2] * 0.17], j * 3);
           nSeed[j] = sd;
         }
         const b = i * 4;
@@ -204,11 +232,12 @@ export default function JourneyCanvas() {
       nebGeo.setAttribute("aColor", new THREE.BufferAttribute(nColor, 3));
       nebGeo.setAttribute("aSeed", new THREE.BufferAttribute(nSeed, 1));
       nebGeo.setIndex(nIndex);
-      const nu = { uTime: { value: 0 }, uExposure: { value: 0 }, uOctaves: { value: small ? 3 : 4 } };
+      const nu = { uTime: { value: 0 }, uExposure: { value: 0 }, uOctaves: { value: T.oct } };
       const nebMat = new THREE.ShaderMaterial({
         vertexShader: S.NEB_VERT, fragmentShader: S.NEB_FRAG, uniforms: nu,
         transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
       });
+      freeAfterUpload(nebGeo);
       const nebMesh = new THREE.Mesh(nebGeo, nebMat);
       nebMesh.frustumCulled = false;
       nebMesh.renderOrder = -1;
@@ -242,7 +271,7 @@ export default function JourneyCanvas() {
       disposables.push(beaconGeo, beaconMat);
 
       // Hyperspace streaks, attached to the camera.
-      const WN = small ? 260 : 520;
+      const WN = T.warp;
       const wSeed = new Float32Array(WN * 2 * 3), wEnd = new Float32Array(WN * 2);
       for (let i = 0; i < WN; i++) {
         const a = rnd() * Math.PI * 2, r = 3 + Math.pow(rnd(), 0.7) * 34, z = rnd();
@@ -257,6 +286,7 @@ export default function JourneyCanvas() {
         vertexShader: S.WARP_VERT, fragmentShader: S.WARP_FRAG, uniforms: wu,
         transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
       });
+      freeAfterUpload(warpGeo);
       const warp = new THREE.LineSegments(warpGeo, warpMat);
       warp.frustumCulled = false;
       warp.renderOrder = 3;
@@ -316,8 +346,8 @@ export default function JourneyCanvas() {
       const size = (force = false) => {
         const w = innerWidth, h = innerHeight;
         const holeMode = phase === "hole";
-        const base = holeMode ? (fine ? Math.max(1, dpr * 0.75) : Math.max(0.8, dpr * 0.55)) : Math.min(dpr, fine ? 1.5 : 1.25);
-        const cap = Math.sqrt((holeMode ? 1.2e6 : 2.4e6) / (w * h));
+        const base = holeMode ? (fine ? Math.max(1, dpr * 0.75) : Math.max(0.8, dpr * 0.55)) * T.holeRatio : Math.min(dpr, T.gRatio);
+        const cap = Math.sqrt((holeMode ? T.holeMP : 2.4e6) / (w * h));
         const ratio = Math.max(0.5, Math.min(base * quality, cap));
         const keyS = `${w}x${h}@${ratio.toFixed(3)}`;
         if (!force && keyS === lastSized) return;
@@ -338,15 +368,19 @@ export default function JourneyCanvas() {
       // ── State ───────────────────────────────────────────────────────────────────────────────────────────────
       let isHome = modeRef.current;
       let mx = 0, my = 0, smx = 0, smy = 0;
-      const onMove = (e: PointerEvent) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; };
+      const onMove = (e: PointerEvent) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; lastMoveAt = performance.now(); };
       if (fine) addEventListener("pointermove", onMove, { passive: true });
 
-      let sDamped = -1, prevY = scrollY, vel = 0, travel = 0, clock = 0, lastNow = performance.now();
+      let lastMoveAt = performance.now();
+      let sDamped = -1, prevY = scrollY, vel = 0, travel = 0, clock = 0, burstAt = -99, lastNow = performance.now();
       const seen = new Set<string>();
       const depthSeen = new Set<number>();
       let stillPose = "";
       let live = false;
-      const show = () => { if (!live) { live = true; c.style.opacity = "1"; } };
+      let prevPhaseY = scrollY;
+      // Once the canvas draws, the CSS poster goes away for good, so it can never peek through a blank frame.
+      const hidePoster = () => setTimeout(() => { if (poster.current) poster.current.style.display = "none"; }, 450);
+      const show = () => { if (!live) { live = true; c.style.opacity = "1"; hidePoster(); } };
 
       const holeCam = (y: number, isStill: boolean) => {
         const blackTop = boxes.black?.top ?? vh * 2;
@@ -402,7 +436,7 @@ export default function JourneyCanvas() {
         // Exposure: fades in on emergence, dims at docks so text over it stays readable.
         const near = (k: Key) => clamp01(1 - Math.abs(sDamped - IDX[k]));
         const conv = isHome ? near("cta") : 0;
-        let exposure = isHome ? smooth(0.03, 0.55, e) * (1 - 0.48 * dock) : 0.3;
+        let exposure = isHome ? smooth(0.05, 0.7, e) * (1 - 0.55 * dock) : 0.3;
         if (isHome) exposure *= 1 + 0.25 * near("footer");
         su.uExposure.value = exposure;
         su.uConverge.value = conv;
@@ -427,16 +461,17 @@ export default function JourneyCanvas() {
         bPosAttr.needsUpdate = true;
 
         // Hyperspace: fast right after the flash, then only when you scroll fast.
-        const burst = isHome ? (1 - smooth(0, 0.75, e)) * (e > 0 ? 1 : 0) : 0;
-        const speed = isStill ? 0 : burst * 320 + Math.min(Math.abs(vel) * 0.06, 140) * (isHome ? 1 : 0);
+        const since = clock - burstAt;
+        const burst = isHome && !isStill && since >= 0 && since < 2.2 ? Math.exp(-since * 1.8) * smooth(0, 0.15, since) : 0;
+        const speed = burst * 260;
         travel += speed * dt;
         wu.uTravel.value = travel;
-        wu.uLen.value = Math.min(speed * 0.14, 70);
-        wu.uAlpha.value = clamp01(speed / 110) * 0.9;
+        wu.uLen.value = Math.min(speed * 0.12, 40);
+        wu.uAlpha.value = burst * 0.45;
 
         // The flash as you come out of the black.
-        const fl = !isHome || isStill || e <= 0 ? 0 : e < 0.05 ? e / 0.05 : Math.exp(-(e - 0.05) * 7);
-        if (flash.current) flash.current.style.opacity = fl.toFixed(3);
+        const fl = !isHome || isStill || e <= 0 ? 0 : smooth(0, 0.12, e) * (1 - smooth(0.12, 0.6, e));
+        if (flash.current) flash.current.style.opacity = (fl * 0.4).toFixed(3);
 
         // Analytics: which docks people reach.
         if (isHome && dock > 0.85) {
@@ -475,6 +510,7 @@ export default function JourneyCanvas() {
         lastNow = now;
         const y = scrollY;
         if (dtAll > 0) vel += ((y - prevY) / dtAll - vel) * 0.2;
+        if (y !== prevY) lastMoveAt = now;
         prevY = y;
 
         // Scroll depth (home only).
@@ -486,7 +522,15 @@ export default function JourneyCanvas() {
         const blackTop = boxes.black?.top ?? Infinity;
         const emergeTop = boxes.emerge?.top ?? Infinity;
         const nextPhase = !isHome ? "galaxy" : y < blackTop - vh * 0.02 ? "hole" : y < emergeTop ? "black" : "galaxy";
-        if (nextPhase !== phase) { phase = nextPhase; size(true); warm = 0; ema = 0; slow = 0; }
+        let forceDraw = false;
+        if (nextPhase !== phase) {
+          if (phase === "black" && nextPhase === "galaxy" && y > prevPhaseY) burstAt = clock;
+          phase = nextPhase;
+          size(true);
+          warm = 0; ema = 0; slow = 0;
+          forceDraw = true;
+        }
+        prevPhaseY = y;
 
         if (isStill) {
           // One still view per section; re-render (with a cross-fade) only when the view changes.
@@ -499,6 +543,7 @@ export default function JourneyCanvas() {
               else if (phase === "black") renderer.clear();
               else { galaxyFrame(scrollY, 0.016, true); renderer.render(scene, cam); }
               c.style.opacity = "1";
+              if (!live) hidePoster();
               live = true;
             };
             if (first) draw();
@@ -509,8 +554,9 @@ export default function JourneyCanvas() {
         stillPose = "";
 
         watch(now);
-        const cap = phase === "hole" ? 30 : isHome ? 60 : 24;
-        if (now - last < 1000 / cap - 2) return;
+        const idleNow = now - lastMoveAt > 1500;
+        const cap = idleNow ? 20 : phase === "hole" ? 30 : isHome ? T.fps : 24;
+        if (!forceDraw && now - last < 1000 / cap - 2) return;
         const dt = Math.min(0.1, (now - (last || now)) / 1000) || 0.016;
         last = now;
         clock += dt;
@@ -581,17 +627,17 @@ export default function JourneyCanvas() {
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-[2]">
         {/* Poster: the first frame before WebGL, and the fallback without it. */}
         {home && (
-          <>
+          <div ref={poster}>
             <Starfield count={160} seed={7} size={0.9} opacity={0.5} className="absolute inset-0 h-full w-full" />
             <Horizon className="absolute left-1/2 top-[78%] w-[min(60vw,640px)] -translate-x-1/2 -translate-y-1/2" />
-          </>
+          </div>
         )}
         <canvas ref={canvas} className="absolute inset-0 h-full w-full opacity-0 transition-opacity duration-[400ms]" />
       </div>
       <div
         ref={flash}
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-40 opacity-0 bg-[radial-gradient(circle_at_50%_50%,rgb(214_202_255/0.9),rgb(123_92_255/0.55)_32%,rgb(60_34_160/0.2)_60%,transparent_80%)]"
+        className="pointer-events-none fixed inset-0 z-40 opacity-0 bg-[radial-gradient(120%_90%_at_50%_50%,rgb(123_92_255/0.55),rgb(60_34_160/0.3)_45%,rgb(13_13_13/0)_85%)]"
       />
     </>
   );
