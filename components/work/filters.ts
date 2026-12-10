@@ -1,4 +1,4 @@
-import type { PortfolioItem, ServiceSlug, Tag } from "@/content/portfolio";
+import type { AdStyle, PortfolioItem, ServiceSlug, Tag } from "@/content/portfolio";
 
 export type FilterId = "all" | ServiceSlug | Tag;
 
@@ -14,6 +14,18 @@ export const FILTERS: { id: FilterId; label: string }[] = [
   { id: "short-form", label: "Short-form" },
   { id: "motion-graphics", label: "Motion graphics" },
 ];
+
+/** Second row of chips, shown while an ad filter is active. */
+export const AD_FILTERS: { id: AdStyle; label: string }[] = [
+  { id: "ai-ugc", label: "AI UGC" },
+  { id: "animated-3d", label: "3D animated" },
+  { id: "direct-response", label: "Direct response" },
+  { id: "testimonial", label: "Testimonial & advertorial" },
+  { id: "ugc", label: "Creator UGC" },
+  { id: "app-demo", label: "App demo" },
+  { id: "vsl", label: "VSL" },
+];
+export const isAdFilter = (f: FilterId) => f === "meta-ads-ugc" || AD_FILTERS.some((a) => a.id === f);
 
 export type FormatId = "all" | "landscape" | "vertical";
 

@@ -2,6 +2,7 @@
 // PORTFOLIO. Every video on the site comes from this file.
 // How to add a video: see HOW-TO-ADD-VIDEOS.md in the project root.
 // ─────────────────────────────────────────────────────────────────────────────
+import { ads } from "./ads.ts";
 
 export type ServiceSlug =
   | "video-editing"
@@ -13,7 +14,10 @@ export type ServiceSlug =
   | "more";
 
 /** Extra filters on the Work page that aren't services. */
-export type Tag = "long-form" | "short-form" | "motion-graphics";
+export type Tag = "long-form" | "short-form" | "motion-graphics" | AdStyle;
+
+/** Ad formats: sub-filters under "Meta Ads & UGC" on the Work page. */
+export type AdStyle = "ugc" | "ai-ugc" | "animated-3d" | "direct-response" | "testimonial" | "vsl" | "app-demo";
 
 export type PortfolioItem = {
   slug: string; // unique, used in the URL: /work?v=slug
@@ -34,7 +38,7 @@ export type PortfolioItem = {
   published?: string; // real publish date "YYYY-MM-DD"; items with a date get VideoObject structured data
 };
 
-export const portfolio: PortfolioItem[] = [
+const core: PortfolioItem[] = [
   { slug: "saas-missed-calls-explainer", title: "Missed-calls SaaS explainer", client: "SaaS startup", services: ["saas-videos", "video-editing"], tags: ["long-form", "motion-graphics"], format: "landscape", poster: "/work/saas-missed-calls-explainer.jpg", previewSrc: "/work/previews/saas-missed-calls-explainer.mp4", fullSrc: "/work/saas-missed-calls-explainer.mp4", duration: "01:04", featured: true, description: "A SaaS explainer that lands the problem in half a second, then cuts animated UI and stat graphics against the founder on camera." },
   { slug: "fintech-money2020-event-film", title: "Fintech event film at Money20/20", client: "Fintech brand", services: ["video-editing", "saas-videos"], tags: ["long-form"], format: "landscape", poster: "/work/fintech-money2020-event-film.jpg", previewSrc: "/work/previews/fintech-money2020-event-film.mp4", fullSrc: "/work/fintech-money2020-event-film.mp4", duration: "01:12", featured: true, description: "A 4K trade-show film with a drone logo reveal, subtitled vox-pops and a cinematic grade, turned around for a fintech brand." },
   { slug: "wine-street-interviews", title: "Wine street interviews", client: "Wine brand", services: ["meta-ads-ugc", "video-editing"], tags: ["short-form", "motion-graphics"], format: "vertical", poster: "/work/wine-street-interviews.jpg", previewSrc: "/work/previews/wine-street-interviews.mp4", fullSrc: "/work/wine-street-interviews.mp4", duration: "01:04", featured: true, description: "Street interviews turned into a scroll-stopping brand reel, with a 3D product hook, two-tone captions and cinematic cutaways." },
@@ -78,6 +82,9 @@ export const portfolio: PortfolioItem[] = [
   { slug: "robinson-roofing", title: "Company film", client: "Robinsons Roofing & Cladding", services: ["more", "video-editing"], tags: ["long-form"], format: "landscape", poster: "/work/robinson-roofing.jpg", previewSrc: "/work/previews/robinson-roofing.mp4", fullSrc: "/work/robinson-roofing.mp4", duration: "00:37" },
   { slug: "robinson-east-grinstead", title: "East Grinstead project", client: "Robinsons Roofing & Cladding", services: ["more", "video-editing"], tags: ["long-form"], format: "landscape", poster: "/work/robinson-east-grinstead.jpg", previewSrc: "/work/previews/robinson-east-grinstead.mp4", fullSrc: "/work/robinson-east-grinstead.mp4", duration: "00:29" },
 ];
+
+/** Core pieces first, then the paid-social ad library (content/ads.ts). */
+export const portfolio: PortfolioItem[] = [...core, ...ads];
 
 /** Full episodes hosted on YouTube (shown under Podcast). Add the id after "watch?v=". */
 /** `thumb` is optional: a local copy (public/work/episodes/<id>.jpg) loads faster than YouTube's. */

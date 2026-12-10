@@ -14,6 +14,13 @@ export const TAG_LABEL: Record<Tag, string> = {
   "long-form": "Long-form",
   "short-form": "Short-form",
   "motion-graphics": "Motion graphics",
+  ugc: "UGC",
+  "ai-ugc": "AI UGC",
+  "animated-3d": "3D animated",
+  "direct-response": "Direct response",
+  testimonial: "Testimonial",
+  vsl: "VSL",
+  "app-demo": "App demo",
 };
 
 export const ratio = (f: PortfolioItem["format"]) => (f === "vertical" ? "9:16" : f === "square" ? "1:1" : "16:9");

@@ -4,15 +4,19 @@ import { AnimatePresence, motion, LayoutGroup } from "framer-motion";
 import VideoCard from "../video/VideoCard";
 import Lightbox from "../video/Lightbox";
 import YouTubeEmbed from "../video/YouTubeEmbed";
-import { FILTERS, matches, toRows, type FilterId, type FormatId } from "./filters";
+import { AD_FILTERS, FILTERS, matches, toRows, type FilterId, type FormatId } from "./filters";
+import type { AdStyle } from "@/content/portfolio";
 import { episodes, portfolio } from "@/content/portfolio";
 import { EASE } from "@/lib/motion";
 
 /**
  * Filters (pill chips) + format toggle + aspect-aware grid + deep-linkable lightbox (/work?v=slug).
  * The full grid is server-rendered (search engines and slow connections see every piece); URL state
- * (?filter, ?format, ?v) is read in the browser and kept in sync with history.replaceState.
+ * (?filter, ?style, ?format, ?v) is read in the browser and kept in sync with history.replaceState.
+ * Long lists render PAGE pieces at a time with a "Show more" button.
  */
+const PAGE = 24;
+
 export default function WorkBrowser({ only }: { only?: FilterId }) {
   const [params, setParams] = useState(() => new URLSearchParams());
   useEffect(() => {
@@ -27,14 +31,27 @@ export default function WorkBrowser({ only }: { only?: FilterId }) {
 
   // `only` (e.g. "more" on /services/more) is trusted as-is; URL filters must be one of the chips.
   const active: FilterId = only ?? (FILTERS.some((f) => f.id === filter) ? filter : "all");
-  const items = useMemo(() => portfolio.filter((p) => matches(p, active, format)), [active, format]);
-  const rows = useMemo(() => toRows(items), [items]);
+  const base = useMemo(() => portfolio.filter((p) => matches(p, active, format)), [active, format]);
+  // Ad-style chips appear when the current set holds ads (Meta Ads filter, or the ads/AI service pages).
+  const styles = useMemo(() => AD_FILTERS.map((a) => ({ ...a, count: base.filter((p) => p.tags?.includes(a.id)).length })).filter((a) => a.count > 0), [base]);
+  const showStyles = styles.length > 1 && (only ? true : active === "meta-ads-ugc" || active === "ai-video-editing");
+  const styleParam = params.get("style") as AdStyle | null;
+  const style = showStyles && styles.some((a) => a.id === styleParam) ? styleParam : null;
+  const items = useMemo(() => (style ? base.filter((p) => p.tags?.includes(style)) : base), [base, style]);
   const openIndex = v ? items.findIndex((p) => p.slug === v) : -1;
+
+  const [limit, setLimit] = useState(PAGE);
+  const key = `${active}|${format}|${style}`;
+  const [lastKey, setLastKey] = useState(key);
+  if (key !== lastKey) { setLastKey(key); setLimit(PAGE); }
+  const shown = Math.max(limit, openIndex + 1);
+  const rows = useMemo(() => toRows(items.slice(0, shown)), [items, shown]);
 
   const setParam = useCallback((k: string, val: string | null) => {
     const q = new URLSearchParams(window.location.search);
     if (val === null || val === "all") q.delete(k);
     else q.set(k, val);
+    if (k === "filter") q.delete("style");
     const s = q.toString();
     window.history.replaceState(null, "", s ? `${window.location.pathname}?${s}` : window.location.pathname);
     setParams(q);
@@ -83,6 +100,27 @@ export default function WorkBrowser({ only }: { only?: FilterId }) {
         </div>
       )}
 
+      {showStyles && (
+        <div role="toolbar" aria-label="Ad format" className="mt-8 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+          {[{ id: null as AdStyle | null, label: only ? "All" : "All ads", count: base.length }, ...styles].map((a) => {
+            const on = style === a.id;
+            return (
+              <button
+                key={a.id ?? "all"}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setParam("style", a.id)}
+                className={`shrink-0 rounded-full border px-3.5 py-2 text-[length:var(--fs--1)] transition-colors duration-500 ${
+                  on ? "border-signal bg-signal-fill text-white" : "border-muted/70 bg-ink/60 text-text-2 hover:border-text hover:text-text"
+                }`}
+              >
+                {a.label} <span className="tabular-nums text-text-3">{a.count}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {showEpisodes && (
         <section aria-label="Full episodes" className="mt-16">
           <h2 className="t-mono flex items-center gap-2.5 text-text-2"><span aria-hidden="true" className="rec" />Full episodes <span className="text-text-3 tabular-nums">{episodes.length}</span></h2>
@@ -117,6 +155,18 @@ export default function WorkBrowser({ only }: { only?: FilterId }) {
               </motion.div>
             ))}
           </AnimatePresence>
+          {items.length > shown && (
+            <div className="flex flex-col items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setLimit(shown + PAGE)}
+                className="rounded-full border border-muted bg-ink/80 px-6 py-3 text-[length:var(--fs-0)] text-text transition-colors duration-500 hover:border-signal"
+              >
+                Show {Math.min(PAGE, items.length - shown)} more
+              </button>
+              <p className="text-text-3 text-[length:var(--fs--1)] tabular-nums">{shown} of {items.length}</p>
+            </div>
+          )}
           {items.length === 0 && (
             <div className="card-dash flex flex-col items-start gap-6 p-6 md:p-10">
               <p className="t-h3">Nothing here <strong>yet.</strong></p>
