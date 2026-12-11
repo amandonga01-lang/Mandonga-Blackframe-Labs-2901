@@ -5,6 +5,7 @@ import Faq from "@/components/sections/Faq";
 import FinalCta from "@/components/sections/FinalCta";
 import { process } from "@/content/process";
 import { faq } from "@/content/faq";
+import { JsonLd, faqLd } from "@/lib/seo";
 
 export const metadata: Metadata = { title: "Process", description: "Discovery call, strategy and script, edit, review and revisions, delivery and iteration.", alternates: { canonical: "/process" } };
 
@@ -54,6 +55,7 @@ export default function ProcessPage() {
       </section>
       <Faq index={1} items={faq.slice(0, 4)} />
       <FinalCta index={2} />
+      <JsonLd data={faqLd(faq.slice(0, 4))} />
     </>
   );
 }

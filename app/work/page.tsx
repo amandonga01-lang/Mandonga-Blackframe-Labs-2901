@@ -3,7 +3,7 @@ import PageHead from "@/components/sections/PageHead";
 import WorkBrowser from "@/components/work/WorkBrowser";
 import FinalCta from "@/components/sections/FinalCta";
 import { episodes, portfolio } from "@/content/portfolio";
-import { JsonLd, videoLd } from "@/lib/seo";
+import { JsonLd, breadcrumbLd, videoLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Work",
@@ -33,7 +33,8 @@ export default function WorkPage() {
         <WorkBrowser />
       </section>
       <FinalCta index={2} lines={["Want one of these", "**for your brand?**"]} />
-      <JsonLd data={videoLd(portfolio)} />
+      {/* Only the first page is in the server HTML (the grid pages 24 at a time), so only those get VideoObject. */}
+      <JsonLd data={[...videoLd(portfolio.slice(0, 24)), breadcrumbLd([{ name: "Home", path: "/" }, { name: "Work", path: "/work" }])]} />
     </>
   );
 }

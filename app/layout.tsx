@@ -13,7 +13,7 @@ import HashRedirect from "@/components/layout/HashRedirect";
 import JourneyCanvas from "@/components/journey/JourneyCanvas";
 import { MOTION_SCRIPT } from "@/lib/motionScript";
 import { site } from "@/content/site";
-import { JsonLd, organizationLd } from "@/lib/seo";
+import { JsonLd, organizationLd, websiteLd } from "@/lib/seo";
 
 // Type system from fourhorsemenmedia.com: a tall condensed gothic in caps for headlines (they use Champion
 // Gothic; League Gothic is the free look-alike from the same Alternate Gothic lineage) and Instrument Sans for
@@ -45,7 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <link rel="stylesheet" href={`https://use.typekit.net/${adobeKit}.css`} />
           </>
         )}
-        <JsonLd data={organizationLd()} />
+        <JsonLd data={[organizationLd(), websiteLd()]} />
       </head>
       <body>
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] rounded-full bg-signal-fill px-4 py-2 text-white">

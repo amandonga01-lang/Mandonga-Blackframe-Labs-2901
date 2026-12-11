@@ -7,6 +7,7 @@ import Faq from "@/components/sections/Faq";
 import FinalCta from "@/components/sections/FinalCta";
 import { packages } from "@/content/pricing";
 import { faq } from "@/content/faq";
+import { JsonLd, faqLd } from "@/lib/seo";
 import { bookingUrl, cta } from "@/content/site";
 import { pricingModels } from "@/content/copy";
 
@@ -85,6 +86,7 @@ export default function PricingPage() {
       </section>
       <Faq index={1} items={faq} />
       <FinalCta index={2} />
+      <JsonLd data={faqLd(faq)} />
     </>
   );
 }

@@ -11,7 +11,7 @@ import FeaturedPodcast from "@/components/services/FeaturedPodcast";
 import { serviceBySlug, services } from "@/content/services";
 import { forService } from "@/content/portfolio";
 import { process } from "@/content/process";
-import { JsonLd, serviceLd } from "@/lib/seo";
+import { JsonLd, breadcrumbLd, serviceLd } from "@/lib/seo";
 
 export function generateStaticParams() {
   return services.map((s) => ({ slug: s.slug }));
@@ -106,7 +106,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
 
       <Faq index={next()} items={s.faq} />
       <FinalCta index={next()} lines={["Let's talk about", `**${s.title}.**`]} />
-      <JsonLd data={serviceLd(s.title, s.summary, s.slug)} />
+      <JsonLd data={[serviceLd(s.title, s.summary, s.slug), breadcrumbLd([{ name: "Home", path: "/" }, { name: "Services", path: "/services" }, { name: s.title, path: `/services/${s.slug}` }])]} />
     </>
   );
 }

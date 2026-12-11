@@ -14,7 +14,7 @@ import { Crossing, Flight, ReelChapter } from "@/components/journey/Chapters";
 import ChapterRail from "@/components/journey/ChapterRail";
 import { faq } from "@/content/faq";
 import { portfolio } from "@/content/portfolio";
-import { JsonLd, videoLd } from "@/lib/seo";
+import { JsonLd, faqLd, videoLd } from "@/lib/seo";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -60,7 +60,7 @@ export default function Home() {
         <FinalCta index={next()} />
       </div>
       <ChapterRail />
-      <JsonLd data={videoLd(portfolio.filter((p) => p.featured))} />
+      <JsonLd data={[faqLd(faq), ...videoLd(portfolio.filter((p) => p.featured))]} />
     </>
   );
 }
