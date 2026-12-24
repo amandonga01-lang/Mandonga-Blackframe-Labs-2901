@@ -26,10 +26,11 @@ export function toRows(items: PortfolioItem[], v = 4, l = 2) {
   return rows;
 }
 
-/** The opening rows of a category section: one of verticals and one of landscapes, whichever it has. */
+/** The opening rows of a category section: up to one of landscapes and two of verticals. */
 export const previewRows = (items: PortfolioItem[]) => {
   const rows = toRows(items);
-  return (["landscape", "vertical"] as const).flatMap((k) => rows.find((r) => r.kind === k) ?? []);
+  const kind = (k: "landscape" | "vertical", n: number) => rows.filter((r) => r.kind === k).slice(0, n);
+  return [...kind("landscape", 1), ...kind("vertical", 2)];
 };
 
 /** Everything visible when /work first loads. */

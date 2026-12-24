@@ -19,7 +19,6 @@ export const TAG_LABEL: Record<Tag, string> = {
   "ai-ugc": "AI UGC",
   "animated-3d": "3D animated",
   "direct-response": "Direct response",
-  testimonial: "Testimonial",
   vsl: "VSL",
   "app-demo": "App demo",
 };

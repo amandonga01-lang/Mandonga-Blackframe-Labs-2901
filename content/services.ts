@@ -64,7 +64,7 @@ export const services: Service[] = [
     title: "Meta Ads & UGC",
     promise: "Ads cut to stop the scroll, delivered in testable batches.",
     tags: ["Hooks", "9:16 · 4:5 · 1:1", "UGC", "AI UGC"],
-    sample: "ugc-cerca",
+    sample: "cinematic-ai-autumn-street-friend-skit",
     summary: "Creator footage and AI-generated UGC edited into Meta ads, with hook variations so your media buyer always has something new to test.",
     whatYouGet: ["Several hook variations per script", "Captions that carry the pitch with sound off", "9:16, 4:5 and 1:1 exports", "Creative testing batches on a schedule"],
     groups: [
