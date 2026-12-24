@@ -1,3 +1,4 @@
+import { categoryLabel } from "@/content/categories";
 import type { PortfolioItem, ServiceSlug, Tag } from "@/content/portfolio";
 
 export const SERVICE_LABEL: Record<ServiceSlug, string> = {
@@ -25,6 +26,6 @@ export const TAG_LABEL: Record<Tag, string> = {
 
 export const ratio = (f: PortfolioItem["format"]) => (f === "vertical" ? "9:16" : f === "square" ? "1:1" : "16:9");
 
-/** "9:16 · 00:42 · META AD" */
+/** "9:16 · 00:42 · AI UGC" */
 export const metaLine = (p: PortfolioItem) =>
-  [ratio(p.format), p.duration ? `00:${p.duration}`.slice(-5).padStart(5, "0") : null, SERVICE_LABEL[p.services[0]]].filter(Boolean).join(" · ");
+  [ratio(p.format), p.duration ? `00:${p.duration}`.slice(-5).padStart(5, "0") : null, categoryLabel(p)].filter(Boolean).join(" · ");

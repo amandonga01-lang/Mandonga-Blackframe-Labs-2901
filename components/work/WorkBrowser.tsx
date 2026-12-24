@@ -1,19 +1,19 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { AnimatePresence, motion, LayoutGroup } from "framer-motion";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { motion } from "framer-motion";
 import VideoCard from "../video/VideoCard";
 import Lightbox from "../video/Lightbox";
 import YouTubeEmbed from "../video/YouTubeEmbed";
-import { AD_FILTERS, FILTERS, matches, toRows, type FilterId, type FormatId } from "./filters";
-import type { AdStyle } from "@/content/portfolio";
+import { isCategory, matches, previewRows, toRows, type FilterId, type FormatId } from "./filters";
+import { groupByCategory } from "@/content/categories";
 import { episodes, portfolio } from "@/content/portfolio";
 import { EASE } from "@/lib/motion";
 
 /**
- * Filters (pill chips) + format toggle + aspect-aware grid + deep-linkable lightbox (/work?v=slug).
- * The full grid is server-rendered (search engines and slow connections see every piece); URL state
- * (?filter, ?style, ?format, ?v) is read in the browser and kept in sync with history.replaceState.
- * Long lists render PAGE pieces at a time with a "Show more" button.
+ * One section per category (each piece sits in exactly one), category chips, a format switch and a
+ * deep-linkable lightbox (/work?v=slug). The overview shows the first rows of each category; picking a
+ * category shows all of it, PAGE pieces at a time. URL state (?filter on /work, ?style on service pages,
+ * ?format, ?v) is read in the browser and kept in sync with history.replaceState.
  */
 const PAGE = 24;
 
@@ -25,64 +25,76 @@ export default function WorkBrowser({ only }: { only?: FilterId }) {
     window.addEventListener("popstate", read);
     return () => window.removeEventListener("popstate", read);
   }, []);
-  const filter = (only ?? (params.get("filter") as FilterId) ?? "all") as FilterId;
+  const top = useRef<HTMLDivElement>(null);
+  const catKey = only ? "style" : "filter";
+  const raw = params.get(catKey);
+  // Old links used ?filter=meta-ads-ugc&style=ai-ugc: the style is the category now.
+  const wanted = !only && !isCategory(raw) && isCategory(params.get("style")) ? params.get("style") : raw;
   const format = ((params.get("format") as FormatId) ?? "all") as FormatId;
   const v = params.get("v");
 
-  // `only` (e.g. "more" on /services/more) is trusted as-is; URL filters must be one of the chips.
-  const active: FilterId = only ?? (FILTERS.some((f) => f.id === filter) ? filter : "all");
-  const base = useMemo(() => portfolio.filter((p) => matches(p, active, format)), [active, format]);
-  // Ad-style chips appear when the current set holds ads (Meta Ads filter, or the ads/AI service pages).
-  const styles = useMemo(() => AD_FILTERS.map((a) => ({ ...a, count: base.filter((p) => p.tags?.includes(a.id)).length })).filter((a) => a.count > 0), [base]);
-  const showStyles = styles.length > 1 && (only ? true : active === "meta-ads-ugc" || active === "ai-video-editing");
-  const styleParam = params.get("style") as AdStyle | null;
-  const style = showStyles && styles.some((a) => a.id === styleParam) ? styleParam : null;
-  const items = useMemo(() => (style ? base.filter((p) => p.tags?.includes(style)) : base), [base, style]);
+  // The set the chips count: a service page's pieces, or everything (narrowed by an old service/tag link).
+  const known = only || !raw || isCategory(raw) || !portfolio.some((p) => matches(p, raw as FilterId, "all"));
+  const scope: FilterId = only ?? (known ? "all" : (raw as FilterId));
+  const base = useMemo(() => portfolio.filter((p) => matches(p, scope, format)), [scope, format]);
+  const all = useMemo(() => groupByCategory(base), [base]);
+  const cat = isCategory(wanted) && (!only || all.some((g) => g.id === wanted)) ? wanted : null;
+  const groups = useMemo(() => (cat ? all.filter((g) => g.id === cat) : all), [all, cat]);
+  const items = useMemo(() => groups.flatMap((g) => g.items), [groups]);
   const openIndex = v ? items.findIndex((p) => p.slug === v) : -1;
 
   const [limit, setLimit] = useState(PAGE);
-  const key = `${active}|${format}|${style}`;
+  const key = `${scope}|${format}|${cat}`;
   const [lastKey, setLastKey] = useState(key);
   if (key !== lastKey) { setLastKey(key); setLimit(PAGE); }
-  const shown = Math.max(limit, openIndex + 1);
-  const rows = useMemo(() => toRows(items.slice(0, shown)), [items, shown]);
+  // A lone category is shown in full (paged); several are shown as previews.
+  const full = groups.length === 1;
 
   const setParam = useCallback((k: string, val: string | null) => {
     const q = new URLSearchParams(window.location.search);
     if (val === null || val === "all") q.delete(k);
     else q.set(k, val);
-    if (k === "filter") q.delete("style");
+    if (k === "filter") q.delete("style"); // left over from old links
     const s = q.toString();
     window.history.replaceState(null, "", s ? `${window.location.pathname}?${s}` : window.location.pathname);
     setParams(q);
   }, []);
 
-  const showEpisodes = (only ? only === "podcast-editing" : filter === "all" || filter === "podcast-editing" || filter === "long-form") && format !== "vertical" && episodes.length > 0;
+  const pick = (id: string | null) => {
+    setParam(catKey, id);
+    // The list changes height, so bring its start back into view if it has scrolled past.
+    if (top.current && top.current.getBoundingClientRect().top < 0) requestAnimationFrame(() => top.current?.scrollIntoView());
+  };
+
+  const showEpisodes = format !== "vertical" && episodes.length > 0;
+  const Heading = only ? "h3" : "h2";
+  const chips = (
+    <div role="toolbar" aria-label="Category" className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+      {[{ id: null as string | null, label: "All", count: base.length }, ...all.map((g) => ({ id: g.id as string | null, label: g.label, count: g.items.length }))].map((c) => {
+        const on = cat === c.id;
+        return (
+          <button
+            key={c.id ?? "all"}
+            type="button"
+            aria-pressed={on}
+            onClick={() => pick(c.id)}
+            className={`t-mono shrink-0 rounded-full border px-4 py-2.5 transition-colors duration-500 ${
+              on ? "border-signal bg-signal-fill text-white" : "border-muted bg-ink/70 text-text-2 hover:border-text hover:text-text"
+            }`}
+          >
+            {c.label} <span className="tabular-nums">{c.count}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
 
   return (
     <>
+      <div ref={top} aria-hidden="true" className="scroll-mt-24" />
       {!only && (
         <div className="sticky top-[var(--nav-offset,64px)] transition-[top] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] z-30 mt-12 -mx-[var(--margin)] px-[var(--margin)] py-3 flex flex-col md:flex-row md:items-center gap-3 bg-ink/95 border-b border-muted/50">
-          <div role="toolbar" aria-label="Filter by service" className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
-            {FILTERS.map((f) => {
-              const active = filter === f.id;
-              const count = portfolio.filter((p) => matches(p, f.id, format)).length;
-              if (!count && f.id !== "all") return null;
-              return (
-                <button
-                  key={f.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setParam("filter", f.id)}
-                  className={`t-mono shrink-0 rounded-full border px-4 py-2.5 bg-ink/60 transition-colors duration-500 ${
-                    active ? "border-signal bg-signal-fill text-white" : "border-muted bg-ink/70 text-text-2 hover:border-text hover:text-text"
-                  }`}
-                >
-                  {f.label} <span>{count}</span>
-                </button>
-              );
-            })}
-          </div>
+          {chips}
           <div role="radiogroup" aria-label="Format" className="flex w-fit shrink-0 rounded-full border border-muted bg-ink/80 p-1">
             {(["all", "landscape", "vertical"] as FormatId[]).map((f) => (
               <button
@@ -99,74 +111,65 @@ export default function WorkBrowser({ only }: { only?: FilterId }) {
           </div>
         </div>
       )}
+      {only && all.length > 1 && <div className="mt-8 flex">{chips}</div>}
 
-      {showStyles && (
-        <div role="toolbar" aria-label="Ad format" className="mt-8 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
-          {[{ id: null as AdStyle | null, label: only ? "All" : "All ads", count: base.length }, ...styles].map((a) => {
-            const on = style === a.id;
+        <div className="mt-16 flex flex-col gap-24 md:gap-32">
+          {groups.map((g, gi) => {
+            const rows = full ? toRows(g.items.slice(0, limit)) : previewRows(g.items);
+            const shown = rows.reduce((n, r) => n + r.items.length, 0);
+            const eps = g.id === "podcast-editing" && showEpisodes;
             return (
-              <button
-                key={a.id ?? "all"}
-                type="button"
-                aria-pressed={on}
-                onClick={() => setParam("style", a.id)}
-                className={`shrink-0 rounded-full border px-3.5 py-2 text-[length:var(--fs--1)] transition-colors duration-500 ${
-                  on ? "border-signal bg-signal-fill text-white" : "border-muted/70 bg-ink/60 text-text-2 hover:border-text hover:text-text"
-                }`}
-              >
-                {a.label} <span className="tabular-nums text-text-3">{a.count}</span>
-              </button>
+              <section key={g.id} aria-labelledby={`cat-${g.id}`}>
+                <div className={only && all.length === 1 ? "sr-only" : "mb-8 flex items-baseline justify-between gap-6 border-b border-muted/50 pb-4 md:mb-10"}>
+                  <Heading id={`cat-${g.id}`} className="t-h3">{g.label} <span className="text-text-3 tabular-nums">{g.items.length}</span></Heading>
+                  {!full && shown < g.items.length && (
+                    <button type="button" onClick={() => pick(g.id)} className="shrink-0 text-[length:var(--fs--1)] text-text-2 underline-offset-4 transition-colors duration-500 hover:text-text hover:underline">
+                      See all {g.items.length}<span className="sr-only"> in {g.label}</span>
+                    </button>
+                  )}
+                </div>
+                <div className="flex flex-col gap-12 md:gap-16">
+                  {eps && (
+                    <div className="grid gap-[var(--gutter)] md:grid-cols-2">
+                      {episodes.map((ep, i) => <YouTubeEmbed key={ep.youtubeId} ep={ep} priority={gi === 0 && i === 0} />)}
+                    </div>
+                  )}
+                  {rows.map((row, r) => (
+                    <motion.div
+                      key={`${key}|${r}`}
+                      initial={gi === 0 && r === 0 ? false : { opacity: 0, y: 24 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, margin: "0px 0px -5% 0px" }}
+                      transition={{ duration: 0.8, ease: EASE }}
+                      className={`grid gap-x-[var(--gutter)] gap-y-12 ${row.kind === "vertical" ? "grid-cols-2 md:grid-cols-4" : "grid-cols-1 md:grid-cols-2"}`}
+                    >
+                      {row.items.map((it) => (
+                        <VideoCard
+                          key={it.slug}
+                          item={it}
+                          priority={gi === 0 && r === 0 && !eps}
+                          onOpen={() => setParam("v", it.slug)}
+                          sizes={row.kind === "vertical" ? "(max-width:768px) 50vw, 25vw" : "(max-width:768px) 100vw, 50vw"}
+                        />
+                      ))}
+                    </motion.div>
+                  ))}
+                </div>
+                {full && g.items.length > limit && (
+                  <div className="mt-16 flex flex-col items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setLimit(limit + PAGE)}
+                      className="rounded-full border border-muted bg-ink/80 px-6 py-3 text-[length:var(--fs-0)] text-text transition-colors duration-500 hover:border-signal"
+                    >
+                      Show {Math.min(PAGE, g.items.length - limit)} more
+                    </button>
+                    <p className="text-text-3 text-[length:var(--fs--1)] tabular-nums">{limit} of {g.items.length}</p>
+                  </div>
+                )}
+              </section>
             );
           })}
-        </div>
-      )}
-
-      {showEpisodes && (
-        <section aria-label="Full episodes" className="mt-16">
-          <h2 className="t-mono flex items-center gap-2.5 text-text-2"><span aria-hidden="true" className="rec" />Full episodes <span className="text-text-3 tabular-nums">{episodes.length}</span></h2>
-          <div className="mt-6 grid gap-[var(--gutter)] md:grid-cols-2">
-            {episodes.map((ep, i) => <YouTubeEmbed key={ep.youtubeId} ep={ep} priority={i === 0} />)}
-          </div>
-        </section>
-      )}
-
-      <LayoutGroup>
-        <div className="mt-16 flex flex-col gap-16 md:gap-24">
-          <AnimatePresence mode="popLayout" initial={false}>
-            {rows.map((row, r) => (
-              <motion.div
-                key={row.items.map((i) => i.slug).join("|")}
-                layout
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.8, ease: EASE, delay: Math.min(r, 4) * 0.05 }}
-                className={`grid gap-x-[var(--gutter)] gap-y-12 ${row.kind === "vertical" ? "grid-cols-2 md:grid-cols-4" : "grid-cols-1 md:grid-cols-2"}`}
-              >
-                {row.items.map((it) => (
-                  <VideoCard
-                    key={it.slug}
-                    item={it}
-                    priority={r === 0 && !showEpisodes}
-                    onOpen={() => setParam("v", it.slug)}
-                    sizes={row.kind === "vertical" ? "(max-width:768px) 50vw, 25vw" : "(max-width:768px) 100vw, 50vw"}
-                  />
-                ))}
-              </motion.div>
-            ))}
-          </AnimatePresence>
-          {items.length > shown && (
-            <div className="flex flex-col items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setLimit(shown + PAGE)}
-                className="rounded-full border border-muted bg-ink/80 px-6 py-3 text-[length:var(--fs-0)] text-text transition-colors duration-500 hover:border-signal"
-              >
-                Show {Math.min(PAGE, items.length - shown)} more
-              </button>
-              <p className="text-text-3 text-[length:var(--fs--1)] tabular-nums">{shown} of {items.length}</p>
-            </div>
-          )}
           {items.length === 0 && (
             <div className="card-dash flex flex-col items-start gap-6 p-6 md:p-10">
               <p className="t-h3">Nothing here <strong>yet.</strong></p>
@@ -183,7 +186,6 @@ export default function WorkBrowser({ only }: { only?: FilterId }) {
             </div>
           )}
         </div>
-      </LayoutGroup>
 
       <Lightbox
         items={items}

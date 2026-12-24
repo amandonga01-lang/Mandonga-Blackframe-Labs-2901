@@ -1,31 +1,9 @@
-import type { AdStyle, PortfolioItem, ServiceSlug, Tag } from "@/content/portfolio";
+import { groupByCategory, CATEGORIES, type CategoryId } from "@/content/categories";
+import type { PortfolioItem, ServiceSlug, Tag } from "@/content/portfolio";
 
-export type FilterId = "all" | ServiceSlug | Tag;
-
-export const FILTERS: { id: FilterId; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "video-editing", label: "Video Editing" },
-  { id: "ai-video-editing", label: "AI" },
-  { id: "meta-ads-ugc", label: "Meta Ads & UGC" },
-  { id: "saas-videos", label: "SaaS" },
-  { id: "podcast-editing", label: "Podcast" },
-  { id: "talking-head", label: "Talking Head" },
-  { id: "long-form", label: "Long-form" },
-  { id: "short-form", label: "Short-form" },
-  { id: "motion-graphics", label: "Motion graphics" },
-];
-
-/** Second row of chips, shown while an ad filter is active. */
-export const AD_FILTERS: { id: AdStyle; label: string }[] = [
-  { id: "ai-ugc", label: "AI UGC" },
-  { id: "animated-3d", label: "3D animated" },
-  { id: "direct-response", label: "Direct response" },
-  { id: "testimonial", label: "Testimonial & advertorial" },
-  { id: "ugc", label: "Creator UGC" },
-  { id: "app-demo", label: "App demo" },
-  { id: "vsl", label: "VSL" },
-];
-export const isAdFilter = (f: FilterId) => f === "meta-ads-ugc" || AD_FILTERS.some((a) => a.id === f);
+/** Category ids are the chips. Service and tag ids still work in old links (/work?filter=meta-ads-ugc). */
+export type FilterId = "all" | CategoryId | ServiceSlug | Tag;
+export const isCategory = (f: string | null): f is CategoryId => CATEGORIES.some((c) => c.id === f);
 
 export type FormatId = "all" | "landscape" | "vertical";
 
@@ -47,3 +25,13 @@ export function toRows(items: PortfolioItem[], v = 4, l = 2) {
   }
   return rows;
 }
+
+/** The opening rows of a category section: one of verticals and one of landscapes, whichever it has. */
+export const previewRows = (items: PortfolioItem[]) => {
+  const rows = toRows(items);
+  return (["landscape", "vertical"] as const).flatMap((k) => rows.find((r) => r.kind === k) ?? []);
+};
+
+/** Everything visible when /work first loads. */
+export const firstView = (items: PortfolioItem[]) =>
+  groupByCategory(items).flatMap((g) => previewRows(g.items).flatMap((r) => r.items));

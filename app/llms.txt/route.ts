@@ -6,7 +6,7 @@ import { faq } from "@/content/faq";
 import { process } from "@/content/process";
 import { portfolio } from "@/content/portfolio";
 import { pricingModels } from "@/content/copy";
-import { AD_FILTERS } from "@/components/work/filters";
+import { groupByCategory } from "@/content/categories";
 
 export const dynamic = "force-static";
 
@@ -28,8 +28,8 @@ export function GET() {
     ...services.map((s) => `- [${s.title}](${u(`/services/${s.slug}`)}): ${s.summary}`),
     "",
     "## Portfolio",
-    `- [All work](${u("/work")}): ${portfolio.length} pieces of client work, filterable by service and format (16:9 and 9:16).`,
-    `- [Meta ads and UGC](${u("/work?filter=meta-ads-ugc")}): ${ads.length} ads. Formats: ${AD_FILTERS.map((a) => `${a.label} (${ads.filter((p) => p.tags?.includes(a.id)).length})`).join(", ")}.`,
+    `- [All work](${u("/work")}): ${portfolio.length} pieces of client work, one section per category, with a 16:9 / 9:16 switch.`,
+    ...groupByCategory(portfolio).map((g) => `- [${g.label}](${u(`/work?filter=${g.id}`)}): ${g.items.length} ${g.ad ? "ads" : "videos"}.`),
     "",
     "## How a project runs",
     ...process.map((p, i) => `${i + 1}. ${p.title} (${p.time}): ${p.body}`),

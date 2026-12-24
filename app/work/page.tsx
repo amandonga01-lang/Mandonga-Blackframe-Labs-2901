@@ -3,11 +3,12 @@ import PageHead from "@/components/sections/PageHead";
 import WorkBrowser from "@/components/work/WorkBrowser";
 import FinalCta from "@/components/sections/FinalCta";
 import { episodes, portfolio } from "@/content/portfolio";
+import { firstView } from "@/components/work/filters";
 import { JsonLd, breadcrumbLd, videoLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Work",
-  description: `${portfolio.length} edits for podcasts, founders, SaaS teams and Meta advertisers. Filter by service and format.`,
+  description: `${portfolio.length} edits for podcasts, founders, SaaS teams and Meta advertisers. Sorted by category.`,
   alternates: { canonical: "/work" },
 };
 
@@ -33,8 +34,8 @@ export default function WorkPage() {
         <WorkBrowser />
       </section>
       <FinalCta index={2} lines={["Want one of these", "**for your brand?**"]} />
-      {/* Only the first page is in the server HTML (the grid pages 24 at a time), so only those get VideoObject. */}
-      <JsonLd data={[...videoLd(portfolio.slice(0, 24)), breadcrumbLd([{ name: "Home", path: "/" }, { name: "Work", path: "/work" }])]} />
+      {/* Only the opening view is in the server HTML (the first rows of each category), so only those get VideoObject. */}
+      <JsonLd data={[...videoLd(firstView(portfolio)), breadcrumbLd([{ name: "Home", path: "/" }, { name: "Work", path: "/work" }])]} />
     </>
   );
 }
