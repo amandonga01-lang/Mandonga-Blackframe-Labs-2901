@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Instrument_Sans, League_Gothic } from "next/font/google";
+import RefreshWorkCache from "@/components/layout/RefreshWorkCache";
 import { Analytics } from "@vercel/analytics/next";
 import "@/styles/globals.css";
 import Nav from "@/components/layout/Nav";
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Grain />
         <Cursor />
         <TiltField />
+        <RefreshWorkCache />
         <Analytics />
       </body>
     </html>

@@ -5,9 +5,10 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [{ protocol: "https", hostname: "i.ytimg.com" }],
   },
-  // Long-cache static media; filenames change when content changes.
+  // Long-cache static media only; the files change name when their content changes.
+  // The pattern needs a file extension so it never matches the /work page itself.
   async headers() {
-    return [{ source: "/work/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }];
+    return [{ source: "/work/:path*.:ext(mp4|jpg|jpeg|png|webp|avif)", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }];
   },
 };
 
